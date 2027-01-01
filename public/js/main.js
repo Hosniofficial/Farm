@@ -19,7 +19,8 @@ class HappyFarm {
       selectedBuild: 'b:beehive', buildTab: 'building',
       pendingPlace: null, unlockedTiles: new Set(),
       hoverTile: -1, validTarget: false, showLocks: true,
-      selectedGiftTarget: null, selectedGiftName: null
+      selectedGiftTarget: null, selectedGiftName: null,
+      pendingMove: null
     };
     this.ui = new GameUI(this);
     this.renderer = null;
@@ -201,6 +202,11 @@ class HappyFarm {
       }
       if (res.message) this.ui.toast(res.message);
       if (res.fx) this.renderer.spawnFx(res.fx, res.fx.label);
+      // رذاذ الحليب الحقيقي عند جمع منتج الأبقار والماعز
+      if (res.fx?.type === 'collect' && res.fx.tile !== undefined &&
+          /لبن/.test(res.message || '')) {
+        this.renderer.spawnFx({ type: 'milkfx', tile: res.fx.tile });
+      }
       if (res.sound === 'cluck' || res.sound === 'moo' || res.sound === 'baa' || res.sound === 'quack' || res.sound === 'oink' || res.sound === 'squeak') {
         const a = this.state.owner?.animals?.find(x => x.type === res.sound);
         this.sound.play(res.sound, a && a.hunger < 35 ? 'hungry' : 'happy');
@@ -369,6 +375,17 @@ class HappyFarm {
       const [kind, id] = this.state.pendingPlace.split(':');
       this.doAction({ action: 'buy', kind: kind === 'a' ? 'animal' : 'building', id, tile: idx });
       this.state.pendingPlace = null;
+      this.ui.hud();
+      return;
+    }
+
+    // نقل مبنى/حيوان في وضع التخصيص
+    if (this.state.pendingMove && mine) {
+      const mv = this.state.pendingMove;
+      const action = mv.type === 'building' ? 'moveBuilding' : 'moveAnimal';
+      const idKey = mv.type === 'building' ? 'buildingId' : 'animalId';
+      this.doAction({ action, [idKey]: mv.id, tile: idx });
+      this.state.pendingMove = null;
       this.ui.hud();
       return;
     }

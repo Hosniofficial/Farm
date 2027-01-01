@@ -53,7 +53,13 @@
 
 حقول `stats` المُحتسبة: `harvests`, `waters`, `plants`, `till`, `animalsBought`,
 `beehivesBuilt`, `visits`, `steals`, `helped`, `coinsEarned`, `stolenFrom`, `collected`,
-`giftsSent`, `craftsDone`.
+`giftsSent`, `craftsDone`, `feeds`, `unlocks`.
+
+- **التوجيهات**: كل استجابة إجراء تتضمن `tutorial: { step, max, advanced }` (10 خطوات من الحرث حتى الطبخ)؛
+  الحقل `player.tutorial.step` يصل مع كل تحديث. الحساب: `tutorialStepFor` في الخادم.
+- **الأنيمشن بإطارات حقيقية**: `/assets/frames/cow_0..7` و `alpaca_0..7` و `alpaca_shorn_0..3`
+  (مشية 0-3، وقوف 4، شبعان 5، أكل 6-7) و `/assets/frames/trough_stage_0..3` (امتلاء المعلف) و
+  `/assets/fx/milk_0..4` (رذاذ الحليب عند الجمع). الألبكة تعيد نمو صوفها بعد 90 ثانية (`shornUntil`).
 `tiles` طوله 64 (`row * 8 + col`). قيمة الخلية:
 - `null` = عشب/مقفلة، `{kind:'soil'}` = محروثة، `{kind:'crop'}` = زرع، `{kind:'animal', animalId}` = حيوان، `{kind:'building', buildingId}` = مبنى.
 
@@ -87,6 +93,9 @@
 | `sendGift` | `toId`, `giftId` (يُخصم سعر الهدية، تصل عبر `mail` للهدف) |
 | `claimMail` | `mailId` (يُنقل محتوى الهدية إلى `seeds`/`inventory`) |
 | `sellAnimal` | `animalId` (يُسترد 40% من سعره) |
+| `moveBuilding` | `buildingId`, `tile` (بلاطة مفتوحة فارغة — تخصيص المدينة) |
+| `removeBuilding` | `buildingId` (يُسترد 40% من السعر) |
+| `moveAnimal` | `animalId`, `tile` |
 
 الاستجابة: `{ ok, message, leveledUp, fx: {type,tile,label}, sound, ownerId }` أو `{ ok:false, message }` عند الخطأ.
 

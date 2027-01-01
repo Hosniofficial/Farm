@@ -1,6 +1,22 @@
 // رسومات متجهية متحركة للمحاصيل والحيوانات والمباني والنحل (أسلوب المزرعة السعيدة 2010)
 // الحيوانات والمباني ذات الصور المولّدة تُرسم من PNG مع بقاء الرسم المتجهي احتياطياً
-import { getSprite, spritePath } from './assets.js';
+import { getSprite, spritePath, ANIM_DEFS } from './assets.js';
+
+// اختيار إطار الأنيمشن الحالي حسب الحالة والزمن
+function animFrame(type, state, t, seed) {
+  const def = ANIM_DEFS[type];
+  if (!def) return null;
+  const eating = state === 'eating';
+  const happy = state === 'happy';
+  const collected = state === 'collected';
+  let frames, fps;
+  if (eating) { frames = def.eat; fps = def.fps.eat; }
+  else if (happy || collected) { frames = def.happy; fps = 1; }
+  else { frames = def.walk; fps = def.fps.walk; }
+  if (!frames || !frames.length) return null;
+  const i = Math.floor(t * fps + seed) % frames.length;
+  return `${type}_${frames[i]}`;
+}
 
 export function hash(str) {
   let h = 2166136261;
@@ -439,8 +455,18 @@ export function drawAnimal(ctx, a, def, time, tileIndex = 0) {
   ellipse(ctx, 0, 6, 17, 7, 'rgba(25,55,15,.22)');
   ctx.translate(0, -bob);
 
-  // الصورة المولّدة إن توفرت، وإلا الرسم المتجهي — الحركة (تجوال/قفز/انعكاس) مشتركة
-  const spr = getSprite('animals', a.type);
+  // إطار الأنيمشن الحقيقي أولاً، ثم الصورة الثابتة، ثم الرسم المتجهي
+  const shorn = a.type === 'alpaca' && (a.shornUntil || 0) > Date.now();
+  let frameId = animFrame(a.type, a.state, t, h * 8);
+  if (shorn && frameId && frameId.startsWith('alpaca_') && !frameId.startsWith('alpaca_shorn')) {
+    // ألبكة مقصوصة: بدّل جلبة المشية بجلبة المقصوص
+    const idx = frameId.split('_')[1];
+    frameId = `alpaca_shorn_${idx % 4}`;
+  } else if (shorn && (a.state === 'idle')) {
+    frameId = 'alpaca_shorn_0';
+  }
+  const frame = frameId ? getSprite('frames', frameId) : null;
+  const spr = frame || getSprite('animals', a.type);
   if (spr) {
     ctx.save();
     ctx.scale(facing, 1);
@@ -630,6 +656,16 @@ export function setVisitingMode(v) { visitingMode = v; }
 export function drawBuilding(ctx, b, def, time) {
   const t = time / 1000;
   ellipse(ctx, 0, 5, 20, 8, 'rgba(25,55,15,.2)');
+  // المعلف الخشبي بمراحل امتلاء حسب نسبة الحيوانات الشبعانة (تُمرَّر من الراسم)
+  if (b.type === 'trough' && b.fillStage !== undefined) {
+    const fspr = getSprite('frames', `trough_stage_${Math.max(0, Math.min(3, b.fillStage))}`);
+    if (fspr) {
+      const s = 60 / fspr.height;
+      const w = fspr.width * s, hh = fspr.height * s;
+      ctx.drawImage(fspr, -w / 2, 5 - hh, w, hh);
+      return;
+    }
+  }
   const spr = getSprite('buildings', b.type);
   if (spr) {
     const s = 72 / spr.height;

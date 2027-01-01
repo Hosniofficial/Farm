@@ -51,28 +51,19 @@ export function createPlayer(name, { bot = false } = {}) {
     stats: {
       harvests: 0, waters: 0, plants: 0, till: 0, animalsBought: 0,
       beehivesBuilt: 0, visits: 0, steals: 0, helped: 0, coinsEarned: 0,
-      stolenFrom: 0, collected: 0
+      stolenFrom: 0, collected: 0, feeds: 0, unlocks: 0
     },
     friends: [],
     notifications: [],
     mail: [],
     crafts: [],
     visitLog: [],
-    stolen: {}
+    stolen: {},
+    tutorial: { step: 0 }
   };
-  // دجاجة البداية لترحيب اللاعب بحركة وصوت حيّ من اللحظة الأولى
-  if (!bot) {
-    const starterTile = UNLOCK_ORDER[11];
-    const starter = {
-      id: newId('a'), type: 'chicken', tile: starterTile,
-      hunger: 85, productProgress: 25, productReady: false,
-      state: 'happy', lastActionAt: now, bornAt: now
-    };
-    p.animals.push(starter);
-    p.tiles[starterTile] = { kind: 'animal', animalId: starter.id };
-    p.inventory.feed = 3;
-    p.notifications.push({ id: newId('n'), text: '🐔 دجاجة البداية تنتظرك في مزرعتك! أطعمها لتنتج البيض', at: now });
-  }
+  // بداية فارغة تماماً كما يريد اللاعب: توجيهات اللعبة تبني المزرعة خطوة بخطوة
+  p.inventory.feed = 0;
+  p.notifications.push({ id: newId('n'), text: '🌻 أهلاً بك في أرضك الجديدة! اتبع لوحة التوجيهات: احرث، ازرع، اسقِ، احصد، ثم اشترِ أول حيوان', at: now });
   return p;
 }
 
@@ -91,10 +82,11 @@ export function normalizePlayer(p) {
   p.crafts = p.crafts || [];
   p.visitLog = p.visitLog || [];
   p.stolen = p.stolen || {};
+  p.tutorial = p.tutorial || { step: 0 };
   p.stats = Object.assign({
     harvests: 0, waters: 0, plants: 0, till: 0, animalsBought: 0,
     beehivesBuilt: 0, visits: 0, steals: 0, helped: 0, coinsEarned: 0,
-    stolenFrom: 0, collected: 0, giftsSent: 0, craftsDone: 0
+    stolenFrom: 0, collected: 0, giftsSent: 0, craftsDone: 0, feeds: 0, unlocks: 0
   }, p.stats || {});
   return p;
 }
@@ -102,6 +94,38 @@ export function normalizePlayer(p) {
 function rand(min, max) { return min + Math.random() * (max - min); }
 function randInt(min, max) { return Math.floor(rand(min, max + 1)); }
 function pick(arr) { return arr[randInt(0, arr.length - 1)]; }
+
+// ===== خطوات التوجيه (Tutorial) — تُقيَّم بعد كل إجراء =====
+export const TUTORIAL_MAX_STEP = 10;
+export function tutorialStepFor(p) {
+  const s = p.stats || {};
+  let step = 0;
+  if (s.till >= 1) step = 1;
+  if (step >= 1 && s.plants >= 1) step = 2;
+  if (step >= 2 && s.waters >= 1) step = 3;
+  if (step >= 3 && s.harvests >= 1) step = 4;
+  if (step >= 4 && s.animalsBought >= 1) step = 5;
+  if (step >= 5 && s.feeds >= 1) step = 6;
+  if (step >= 6 && s.collected >= 1) step = 7;
+  if (step >= 7 && p.buildings.length >= 1) step = 8;
+  if (step >= 8 && s.unlocks >= 1) step = 9;
+  if (step >= 9 && s.craftsDone >= 1) step = TUTORIAL_MAX_STEP;
+  return step;
+}
+function updateTutorial(p, result) {
+  if (!p.tutorial) p.tutorial = { step: 0 };
+  const before = p.tutorial.step;
+  const now2 = tutorialStepFor(p);
+  if (now2 > before) {
+    p.tutorial.step = now2;
+    result.tutorial = { step: now2, max: TUTORIAL_MAX_STEP, advanced: true };
+    if (now2 === TUTORIAL_MAX_STEP && before < TUTORIAL_MAX_STEP) {
+      notify(p, '🎓 أكملت كل التوجيهات! مزرعتك بين يديك الآن — وسّع، ابنِ، صمّم كما تشاء');
+    }
+  } else {
+    result.tutorial = { step: before, max: TUTORIAL_MAX_STEP, advanced: false };
+  }
+}
 
 // إنشاء مزارع وهمية حتى تكون لوحة المتصدرين والمزارع المجاورة ممتلئة من البداية
 export function seedBots(world) {
@@ -357,7 +381,7 @@ export function publicPlayer(p) {
     animals: p.animals, buildings: p.buildings, quests: p.quests,
     stats: p.stats, friends: p.friends, notifications: p.notifications.slice(0, 8),
     mail: p.mail, crafts: p.crafts, visitLog: p.visitLog.slice(0, 20),
-    stolen: p.stolen, bot: p.bot
+    stolen: p.stolen, tutorial: p.tutorial, bot: p.bot
   };
 }
 
@@ -415,6 +439,7 @@ export function performAction(world, actor, payload) {
       owner.coins -= cost;
       owner.tiles[tile] = { kind: 'soil' };
       addXp(actor, 10, world);
+      actor.stats.unlocks = (actor.stats.unlocks || 0) + 1;
       result.message = `تم فتح قطعة أرض جديدة مقابل ${cost} عملة 🎉`;
       result.sound = 'build';
       result.fx = { type: 'sparkle', tile };
@@ -617,6 +642,7 @@ export function performAction(world, actor, payload) {
         a.state = 'eating';
         a.lastActionAt = now;
         addXp(actor, 5, world);
+        actor.stats.feeds = (actor.stats.feeds || 0) + 1;
         result.message = `${def.icon} ${def.name} بدأت تأكل بشهية! 🍽️ (+5 خبرة)`;
       }
       result.sound = 'eat';
@@ -636,6 +662,8 @@ export function performAction(world, actor, payload) {
         a.productProgress = 0;
         a.state = 'collected';
         a.lastActionAt = now;
+        // الألبكة تُجزّ: تبقى مقصوصة حتى يعود الصوف
+        if (a.type === 'alpaca') a.shornUntil = now + 90000;
         xp = def.xp;
         label = `+1 ${def.productIcon}`;
       } else if (payload.buildingId) {
@@ -695,6 +723,7 @@ export function performAction(world, actor, payload) {
         owner.animals.push(a);
         owner.tiles[tile] = { kind: 'animal', animalId: a.id };
         addXp(actor, def.xp, world);
+        actor.stats.animalsBought = (actor.stats.animalsBought || 0) + 1;
         pushQuestProgress(actor, 'animalsBought');
         result.message = `اشتريت ${def.icon} ${def.name}! طعّمها لتنتج ${def.productName} 🐾`;
         result.sound = def.sound;
@@ -906,9 +935,55 @@ export function performAction(world, actor, payload) {
       result.sound = 'coin';
       break;
     }
+    case 'moveBuilding': {
+      if (visiting) throw new GameError('لا يمكنك تعديل مزرعة جارك');
+      const b = actor.buildings.find(x => x.id === payload.buildingId);
+      if (!b) throw new GameError('المبنى غير موجود');
+      const tile = payload.tile;
+      if (tile === undefined || !isTileUnlocked(owner, tile)) throw new GameError('اختر قطعة مفتوحة');
+      if (owner.tiles[tile] && tile !== b.tile) throw new GameError('القطعة مشغولة بالفعل');
+      owner.tiles[b.tile] = null;
+      b.tile = tile;
+      owner.tiles[tile] = { kind: 'building', buildingId: b.id };
+      result.message = 'تم نقل المبنى إلى موضعه الجديد 🏗️';
+      result.sound = 'build';
+      result.fx = { type: 'sparkle', tile };
+      break;
+    }
+    case 'removeBuilding': {
+      if (visiting) throw new GameError('لا يمكنك تعديل مزرعة جارك');
+      const b = actor.buildings.find(x => x.id === payload.buildingId);
+      if (!b) throw new GameError('المبنى غير موجود');
+      const def = BUILDINGS[b.type];
+      const refund = Math.floor((def?.price || 0) * 0.4);
+      actor.buildings = actor.buildings.filter(x => x.id !== b.id);
+      owner.tiles[b.tile] = null;
+      actor.coins += refund;
+      result.message = `أُزيل ${def?.icon || ''} ${def?.name || 'المبنى'} واسترددت ${refund} 🪙`;
+      result.sound = 'coin';
+      break;
+    }
+    case 'moveAnimal': {
+      if (visiting) throw new GameError('لا يمكنك تعديل مزرعة جارك');
+      const a = actor.animals.find(x => x.id === payload.animalId);
+      if (!a) throw new GameError('الحيوان غير موجود');
+      const tile = payload.tile;
+      if (tile === undefined || !isTileUnlocked(owner, tile)) throw new GameError('اختر قطعة مفتوحة');
+      if (owner.tiles[tile] && tile !== a.tile) throw new GameError('القطعة مشغولة بالفعل');
+      owner.tiles[a.tile] = null;
+      a.tile = tile;
+      owner.tiles[tile] = { kind: 'animal', animalId: a.id };
+      result.message = 'تم نقل الحيوان إلى موضعه الجديد 🐾';
+      result.sound = 'click';
+      result.fx = { type: 'heart', tile };
+      break;
+    }
     default:
       throw new GameError('إجراء غير معروف');
   }
+
+  // تقدّم التوجيهات يُقيَّم بعد كل إجراء ناجح
+  updateTutorial(actor, result);
 
   result.leveledUp = result.leveledUp || false;
   result.ownerId = owner.id;

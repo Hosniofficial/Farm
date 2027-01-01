@@ -256,6 +256,23 @@ button, input { font-family: inherit; }
 .quick-icon { display: inline-block; }
 .quick-icon img { width: 24px; height: 24px; object-fit: contain; vertical-align: middle; }
 .quick-icon span { font-size: 16px; }
+
+/* لوحة التوجيهات التعليمية */
+.tutorial-card {
+  position: fixed; bottom: 14px; right: 14px; max-width: 300px;
+  background: linear-gradient(180deg, #fff6e0, #f7e3b1);
+  border: 2px solid #c99658; border-radius: 14px;
+  padding: 10px 14px; z-index: 40;
+  box-shadow: 0 4px 14px rgba(60, 30, 0, .25);
+  font-size: 13px; color: #3d2415;
+}
+.tutorial-card h4 { margin: 0 0 6px; font-size: 13px; color: #6b3f1d; display: flex; align-items: center; gap: 6px; }
+.tutorial-card .tut-progress { height: 6px; background: #e8d5a5; border-radius: 4px; overflow: hidden; margin: 6px 0; }
+.tutorial-card .tut-progress b { display: block; height: 100%; background: linear-gradient(90deg, #6db94e, #2f7a20); }
+.tutorial-card .tut-actions { display: flex; gap: 8px; margin-top: 6px; }
+.tutorial-card button { font-size: 11px; padding: 4px 10px; border-radius: 8px; border: 1px solid #c99658; background: #fff; cursor: pointer; }
+.tutorial-card button.primary { background: #2f7a20; color: #fff; border-color: #2f7a20; }
+.tutorial-card.hidden { display: none; }
 .card-title { font-size: 13px; font-weight: bold; color: var(--wood-dark); text-align: center; }
 .card-sub { font-size: 10px; color: #7c5932; text-align: center; line-height: 1.5; min-height: 28px; }
 .card-price { font-size: 11px; color: #9b6300; text-align: center; font-weight: bold; }

@@ -1,5 +1,6 @@
 // الراسم الإيزومتري: الأرض، الكائنات، الطقس، الجسيمات، المؤثرات، والتفاعل
 import { drawTile, drawCrop, drawAnimal, drawBuilding, drawBees, drawDog, setTilePositions, hash } from './sprites.js';
+import { getSprite } from './assets.js';
 
 const GRID_SIZE = 8; // يطابق gridSize في /api/catalog
 const TW = 88, TH = 44;
@@ -14,6 +15,7 @@ export class FarmRenderer {
     this.backdrop.src = '/assets/farm-backdrop.png';
     this.cam = { x: 0, y: 0, zoom: 1 };
     this.particles = [];
+    this.sequences = []; // تسلسلات إطارات المؤثرات (رذاذ الحليب)
     this.floaters = [];
     this.clouds = Array.from({ length: 7 }, (_, i) => ({
       x: hash('cloud' + i) * 1600, y: 40 + hash('cy' + i) * 180,
@@ -158,6 +160,12 @@ export class FarmRenderer {
 
   spawnFx(fx, label) {
     if (!fx) return;
+    // تسلسل إطارات حقيقية (رذاذ الحليب عند الجمع)
+    if (fx.type === 'milkfx') {
+      const p0 = this.tileToScreen(fx.tile ?? 0);
+      this.sequences.push({ kind: 'milk', x: p0.x, y: p0.y, t0: time || 0 });
+      return;
+    }
     const p = this.tileToScreen(fx.tile ?? 0);
     const scale = this.baseScale * this.cam.zoom;
     const colors = {
@@ -328,8 +336,34 @@ export class FarmRenderer {
       } else if (tile?.kind === 'building') {
         const b = buildingById.get(tile.buildingId || tile.instanceId);
         const def = b && this.catalog.buildings[b.type];
-        if (b && def) drawBuilding(ctx, b, def, time);
+        if (b && def) {
+          // مرحلة امتلاء المعلف: نسبة الحيوانات الشبعانة
+          if (b.type === 'trough') {
+            const animals = owner?.animals || [];
+            const fed = animals.filter(a => a.hunger >= 45).length;
+            b.fillStage = animals.length ? Math.round(fed / animals.length * 3) : 0;
+          }
+          drawBuilding(ctx, b, def, time);
+        }
       }
+      ctx.restore();
+    }
+
+    // سهم التوجيه فوق البلاطة الهدف (بقاعدة وثم متحرك)
+    if (state.tutorialArrowTile != null && state.tutorialArrowTile >= 0) {
+      const tp = this.tileToScreen(state.tutorialArrowTile);
+      const bob = Math.sin(t * 4) * 5;
+      const as = this.baseScale * this.cam.zoom;
+      ctx.save();
+      ctx.translate(tp.x, tp.y - 52 * as + bob);
+      ctx.scale(as, as);
+      ctx.beginPath();
+      ctx.moveTo(-10, -14); ctx.lineTo(10, -14); ctx.lineTo(0, 0); ctx.closePath();
+      ctx.fillStyle = '#ffce3d'; ctx.fill();
+      ctx.strokeStyle = '#a57c21'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, -22, 14, 7, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,206,61,.4)'; ctx.fill();
       ctx.restore();
     }
 
@@ -357,6 +391,7 @@ export class FarmRenderer {
     // الطقس والمؤثرات العامة
     this.drawWeather(ctx, state.meta, time, w, h);
     this.drawParticles(ctx, time / 1000);
+    this.drawSequences(ctx, time);
 
     // الإضاءة الليلية
     const hour = state.meta?.hour ?? 12;
@@ -410,6 +445,28 @@ export class FarmRenderer {
     } else if (weather === 'heat') {
       ctx.fillStyle = 'rgba(255, 165, 60, .09)'; ctx.fillRect(0, 0, w, h);
     }
+  }
+
+  // تسلسلات الإطارات: رذاذ الحليب عند جمع منتج البقرة (5 إطارات × 90ms)
+  drawSequences(ctx, time) {
+    if (!this.sequences.length) return;
+    const keep = [];
+    for (const seq of this.sequences) {
+      const elapsed = time - seq.t0;
+      const idx = Math.floor(elapsed / 0.09);
+      if (seq.kind === 'milk') {
+        if (idx > 4) continue;
+        const img = getSprite('fx', `milk_${idx}`);
+        if (img) {
+          const scale = this.baseScale * this.cam.zoom;
+          const s = (idx === 2 ? 42 : 58) * scale;
+          const w = img.width * (s / img.height);
+          ctx.drawImage(img, seq.x - w / 2, seq.y - s * 0.8, w, s);
+        }
+        keep.push(seq);
+      } else keep.push(seq);
+    }
+    this.sequences = keep;
   }
 
   drawParticles(ctx, dtOrTime) {

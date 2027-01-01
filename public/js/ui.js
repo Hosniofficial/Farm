@@ -9,6 +9,21 @@ function itemIconHTML(id, icon, cls = 'card-icon') {
   return PRODUCT_IDS.has(id) ? spriteImgHTML('products', id, icon, cls) : `<div class="${cls}">${icon}</div>`;
 }
 
+// نصوص خطوات التوجيه (تطابق tutorialStepFor في الخادم)
+const TUTORIAL_STEPS = [
+  { icon: '⛏️', text: 'أهلاً بك في أرضك الجديدة! ابدأ باختيار أداة الحرث ⛏️ ثم اضغط أي بلاطة عشبية لتفتح تربة جاهزة للزراعة', focus: 'tile-empty' },
+  { icon: '🌱', text: 'أرضك محروثة! اختر أداة البذر 🌱 والقمح مُعطى لك مجاناً — اضغط على التربة لزرعه', focus: 'tile-soil' },
+  { icon: '💧', text: 'بذرة في التربة! اختر أداة السقي 💧 واضغط على البلاطة — السقي يضاعف سرعة النمو', focus: 'tile-crop' },
+  { icon: '🧺', text: 'انتظر نضج القمح (~45 ثانية مع سقي) وسيُظهر نجوماً لامعة، ثم اضغط عليه بأداة الجمع 🧺 للحصاد', focus: 'tile-crop' },
+  { icon: '🐔', text: 'حصدت أول محصول! افتح المتجر 🛒 ← حيوانات، واشترِ دجاجة وضعها في بلاطة فارغة', focus: 'shop' },
+  { icon: '🌾', text: 'دجاجتك جائعة! اشترِ علفاً من المتجر ثم استخدم أداة الإطعام 🌾 واضغط على الدجاجة', focus: 'animal' },
+  { icon: '🥚', text: 'دجاجتك شبعانة وتُنتج! عندما تظهر فقاعة البيض 🥚 فوقها اضغط بها بأداة الجمع 🧺', focus: 'animal' },
+  { icon: '🏗️', text: 'ابنِ أول مبنى! من المتجر 🛒 ← مباني: البئر يسقي تلقائياً أو خلية النحل تلقّح المحاصيل — اختر «بناء» واضغط بلاطة فارغة', focus: 'shop' },
+  { icon: '🔓', text: 'وسّع أراضيك: اضغط أي بلاطة مقفلة 🚧 حول مزرعتك لفتحها مقابل عملات — التكلفة ترتفع كلما ابتعدت', focus: 'locked' },
+  { icon: '🍞', text: 'الخطوة الأخيرة: اجمع 3 قمح واطبخ خبزاً في المطبخ 🍳 ثم بِعه في السوق بربح أكبر!', focus: 'kitchen' },
+  { icon: '🎓', text: 'أكملت التوجيهات! مزرعتك بين يديك: زرع، مباني، مصانع، ديكور، توسعات، تخصيص كامل — استمتع!', focus: null }
+];
+
 const TOOL_LIST = [
   { id: 'hand', icon: '🧺', label: 'جمع / سرقة', key: '1', visitOk: true },
   { id: 'hoe', icon: '⛏️', label: 'حرث', key: '2' },
@@ -79,6 +94,7 @@ export class GameUI {
     const unread = (p.mail || []).filter(m => !m.claimed).length;
     const badge = $('#mail-badge');
     if (badge) { badge.textContent = unread; badge.classList.toggle('hidden', !unread); }
+    this.updateTutorialCard();
 
     const visiting = g.state.viewingId !== p.id;
     $('#visit-banner').classList.toggle('hidden', !visiting);
@@ -244,6 +260,7 @@ export class GameUI {
       case 'friends': body = this.friendsBody(); break;
       case 'mail': body = this.mailBody(); break;
       case 'stats': body = this.statsBody(); break;
+      case 'design': body = this.designBody(); break;
       case 'leaderboard': body = this.leaderboardBody(); break;
       case 'quests': body = this.questsBody(); break;
       case 'chat': body = this.chatBody(); break;
@@ -526,6 +543,92 @@ export class GameUI {
       </div>`).join('') : '<p style="color:#7a542f">بريدك فارغ حالياً.</p>'}`;
   }
 
+  // بطاقة التوجيهات: تعرض الخطوة الحالية وتحدّث سهم الإرشاد على الخريطة
+  updateTutorialCard() {
+    const g = this.game, p = g.state.player;
+    const el = $('#tutorial-card');
+    if (!el) return;
+    const step = p?.tutorial?.step ?? 0;
+    if (!p || step >= TUTORIAL_STEPS.length - 1 || g.state.viewingId !== p.id) {
+      el.classList.add('hidden');
+      g.state.tutorialArrowTile = null;
+      return;
+    }
+    const s = TUTORIAL_STEPS[step];
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      <h4>${s.icon} توجيه ${step + 1}/${TUTORIAL_STEPS.length - 1}</h4>
+      <div class="tut-progress"><b style="width:${Math.round(step / (TUTORIAL_STEPS.length - 1) * 100)}%"></b></div>
+      <div>${s.text}</div>
+      <div class="tut-actions">
+        <button class="primary" id="tut-next-help">خذني إليه</button>
+        <button id="tut-hide">إخفاء</button>
+      </div>`;
+    el.querySelector('#tut-hide').onclick = () => { el.classList.add('hidden'); g.state.tutorialArrowTile = null; };
+    el.querySelector('#tut-next-help').onclick = () => this.tutorialGoFocus(s.focus);
+    g.state.tutorialArrowTile = this.tutorialArrowTile(g, step);
+  }
+
+  // البلاطة الهدف للسهم حسب الخطوة
+  tutorialArrowTile(g, step) {
+    const focus = TUTORIAL_STEPS[step]?.focus;
+    if (!focus || !focus.startsWith('tile')) return null;
+    const p = g.state.player;
+    if (!p) return null;
+    const unlocked = [...(g.state.unlockedTiles instanceof Set ? g.state.unlockedTiles : [])];
+    if (focus === 'tile-empty') {
+      return unlocked.find(i => !p.tiles[i]) ?? unlocked[0];
+    }
+    if (focus === 'tile-soil') {
+      return unlocked.find(i => p.tiles[i]?.kind === 'soil') ?? null;
+    }
+    if (focus === 'tile-crop') {
+      return unlocked.find(i => p.tiles[i]?.kind === 'crop') ?? null;
+    }
+    return null;
+  }
+
+  // زر «خذني إليه»: يفتح الأداة/النافذة المناسبة للخطوة
+  tutorialGoFocus(focus) {
+    const g = this.game;
+    switch (focus) {
+      case 'tile-empty': g.setTool('hoe'); break;
+      case 'tile-soil': g.setTool('seed'); break;
+      case 'tile-crop': g.setTool('hand'); break;
+      case 'shop': this.openModal('shop', 'animals'); break;
+      case 'kitchen': this.openModal('kitchen'); break;
+      case 'animal': g.setTool('feed'); break;
+      case 'locked': g.setTool('hand'); break;
+      default: break;
+    }
+  }
+
+  // لوحة تصميم المزرعة: نقل وإزالة المباني والحيوانات (تخصيص كامل)
+  designBody() {
+    const g = this.game, p = g.state.player, cat = g.catalog;
+    const mv = g.state.pendingMove;
+    const buildings = (p.buildings || []).map(b => {
+      const def = cat.buildings[b.type] || {};
+      return `<div class="chat-row"><span>${def.icon || '🏠'} <b>${this.escape(def.name || b.type)}</b> — بلاطة ${b.tile}</span>
+        <span style="margin-right:auto;display:flex;gap:6px">
+          <button class="btn btn-small" data-move-b="${b.id}">↔️ نقل</button>
+          <button class="btn btn-small btn-wood" data-remove-b="${b.id}" data-price="${def.price || 0}">🗑️ إزالة</button>
+        </span></div>`;
+    }).join('') || '<p style="color:#7a542f">لا مبانٍ بعد — ابنِ من المتجر.</p>';
+    const animals = (p.animals || []).map(a => {
+      const def = cat.animals[a.type] || {};
+      return `<div class="chat-row"><span>${def.icon || '🐾'} <b>${this.escape(def.name || a.type)}</b> — بلاطة ${a.tile}</span>
+        <span style="margin-right:auto"><button class="btn btn-small" data-move-a="${a.id}">↔️ نقل</button></span></div>`;
+    }).join('') || '<p style="color:#7a542f">لا حيوانات بعد — اشترِ من المتجر.</p>';
+    return `
+      <p style="font-size:12px;color:#6b3f1d;margin:4px 0 10px">🎨 صمّم مدينتك: اضغط «نقل» ثم اضغط أي بلاطة مفتوحة فارغة لوضع العنصر فيها. الإزالة تسترد 40% من السعر.</p>
+      ${mv ? `<div class="chat-row" style="background:#fff3d0"><b>وضع النقل نشط — اضغط البلاطة الهدف الآن</b> <button class="btn btn-small btn-wood" id="cancel-move" style="margin-right:auto">إلغاء</button></div>` : ''}
+      <h3 style="font-size:14px;color:#6b3f1d;margin:10px 0 6px">🏠 المباني (${(p.buildings || []).length})</h3>
+      ${buildings}
+      <h3 style="font-size:14px;color:#6b3f1d;margin:14px 0 6px">🐾 الحيوانات (${(p.animals || []).length})</h3>
+      ${animals}`;
+  }
+
   statsBody() {
     const g = this.game, p = g.state.player, cat = g.catalog;
     const info = cat.levelInfo(p.xp);
@@ -618,6 +721,27 @@ export class GameUI {
     document.querySelectorAll('[data-claim-mail]').forEach(el => el.addEventListener('click', () => {
       g.doAction({ action: 'claimMail', mailId: el.dataset.claimMail });
     }));
+    // لوحة التخصيص: نقل وإزالة
+    document.querySelectorAll('[data-move-b]').forEach(el => el.addEventListener('click', () => {
+      g.state.pendingMove = { type: 'building', id: el.dataset.moveB };
+      this.closeModal();
+      this.toast('اختر بلاطة فارغة مفتوحة لوضع المبنى 🏗️');
+    }));
+    document.querySelectorAll('[data-move-a]').forEach(el => el.addEventListener('click', () => {
+      g.state.pendingMove = { type: 'animal', id: el.dataset.moveA };
+      this.closeModal();
+      this.toast('اختر بلاطة فارغة مفتوحة لوضع الحيوان 🐾');
+    }));
+    document.querySelectorAll('[data-remove-b]').forEach(el => el.addEventListener('click', () => {
+      const refund = Math.floor((Number(el.dataset.price) || 0) * 0.4);
+      if (!confirm(`هل تريد إزالة هذا المبنى؟ ستسترد ${refund} 🪙`)) return;
+      g.doAction({ action: 'removeBuilding', buildingId: el.dataset.removeB });
+    }));
+    const cancelMove = $('#cancel-move');
+    if (cancelMove) cancelMove.addEventListener('click', () => {
+      g.state.pendingMove = null;
+      this.renderModal();
+    });
     const send = () => {
       const input = $('#chat-input');
       if (!input || !input.value.trim()) return;

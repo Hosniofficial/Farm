@@ -113,6 +113,13 @@ export const ANIMALS = {
     product: 'truffle', productName: 'كمأة', productIcon: '🍄', productPrice: 240,
     productTime: 310, hungerRate: 1.5, feedCost: 45, xp: 80,
     sound: 'oink', color: '#f4a9b3', accent: '#d97d8c'
+  },
+  alpaca: {
+    id: 'alpaca', name: 'ألبكة صوفية', icon: '🦙', level: 12, price: 2200,
+    product: 'alpaca_wool', productName: 'صوف الألبكة', productIcon: '🧶', productPrice: 420,
+    productTime: 340, hungerRate: 1.2, feedCost: 55, xp: 110, collectAction: 'shear',
+    sound: 'baa', color: '#f3ece2', accent: '#e6a6b0',
+    desc: 'ألبكة فخمة بجلبة صوف كثيفة؛ تُجَزّ صوفها الفاخر وتنموه من جديد.'
   }
 };
 

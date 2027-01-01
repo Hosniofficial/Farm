@@ -263,23 +263,29 @@ class FarmPainter extends CustomPainter {
     final stage = tile.withered ? 4 : math.min(def.stages - 1, (ratio * def.stages).floor());
     final growth = 0.25 + ratio * 0.75;
     final color = tile.withered ? const Color(0xFF8C7A45) : hexColor(def.color);
+    // انسياب رياح مطابق للويب: دوران حول القاعدة بطور مختلف لكل بلاطة
+    final sway = math.sin(t * 2.2 + idx * 1.3) * 0.055;
+    c.save();
+    c.translate(0, 4);
+    c.rotate(sway);
     final stem = Paint()
       ..strokeWidth = 2.4
       ..strokeCap = StrokeCap.round
       ..color = tile.withered ? const Color(0xFF8C7A45) : const Color(0xFF4EA938);
     final h = 10 + growth * 18;
-    if (stage > 0) c.drawLine(Offset(0, 4), Offset(0, 4 - h), stem);
+    if (stage > 0) c.drawLine(Offset(0, 0), Offset(0, -h), stem);
     if (stage >= 2) {
-      c.drawCircle(Offset(0, 2 - h), 4.5 * growth, Paint()..color = def.accent.isEmpty ? color : hexColor(def.accent));
+      c.drawCircle(Offset(0, -h), 4.5 * growth, Paint()..color = def.accent.isEmpty ? color : hexColor(def.accent));
     }
     if (stage >= 3 && !tile.withered) {
-      c.drawCircle(Offset(0, 2 - h), 6.5, Paint()..color = color);
+      c.drawCircle(Offset(0, -h), 6.5, Paint()..color = color);
       if (ratio >= 1) {
         // لمعان النضج
         final a = t * 1.8 + idx * 0.7;
         c.drawCircle(Offset(math.cos(a) * 13, -h - 6 + math.sin(a) * 5), 2.5, Paint()..color = const Color(0xFFFFF176));
       }
     }
+    c.restore();
   }
 
   void _drawAnimal(Canvas c, Animal a, AnimalDef def, int idx, double t) {

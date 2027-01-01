@@ -142,6 +142,12 @@ class GameState extends ChangeNotifier {
         'greenhouse', 'gazebo', 'flowerarch', 'lamppost', 'bench'
       ],
       'products': ['egg', 'milk', 'wool', 'honey', 'truffle'],
+      'frames': [
+        for (final n in ['cow', 'alpaca', 'chicken', 'duck', 'rabbit', 'sheep', 'goat', 'pig'])
+          ...List.generate(8, (i) => '${n}_$i'),
+        'alpaca_shorn_0', 'alpaca_shorn_1', 'alpaca_shorn_2', 'alpaca_shorn_3',
+        'trough_stage_0', 'trough_stage_1', 'trough_stage_2', 'trough_stage_3'
+      ],
       'images': ['farm-backdrop', 'logo-emblem'],
     };
     for (final entry in groups.entries) {

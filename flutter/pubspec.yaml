@@ -25,3 +25,5 @@ flutter:
     - assets/buildings/
     - assets/products/
     - assets/sfx/
+    - assets/frames/
+    - assets/fx/

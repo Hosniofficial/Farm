@@ -288,6 +288,28 @@ class FarmPainter extends CustomPainter {
     c.restore();
   }
 
+  // اختيار إطار الأنيمشن حسب الحالة (نظام مطابق للويب)
+  String? _animFrame(String type, String state, double t, double seed) {
+    if (!['cow', 'alpaca', 'chicken', 'duck', 'rabbit', 'sheep', 'goat', 'pig'].contains(type)) {
+      return null;
+    }
+    List<int> frames;
+    double fps;
+    switch (state) {
+      case 'eating':
+        frames = const [6, 7]; fps = 3;
+        break;
+      case 'happy':
+      case 'collected':
+        frames = const [5]; fps = 1;
+        break;
+      default:
+        frames = const [0, 1, 2, 3]; fps = type == 'chicken' ? 7 : 5.5;
+    }
+    final i = (t * fps + seed).floor() % frames.length;
+    return '${type}_${frames[i]}';
+  }
+
   void _drawAnimal(Canvas c, Animal a, AnimalDef def, int idx, double t) {
     final t2 = t * 1000;
     final hungry = a.state == 'hungry' || a.hunger < 35;
@@ -301,13 +323,16 @@ class FarmPainter extends CustomPainter {
     // الظل
     c.drawOval(Rect.fromCenter(center: const Offset(0, 5), width: 30, height: 11), Paint()..color = const Color(0x3819370F));
     final img = state.sprite('animals', a.type);
-    if (img != null) {
+    final frameId = _animFrame(a.type, a.state, t, idx * 0.7);
+    final frame = frameId != null ? state.sprite('frames', frameId) : null;
+    final chosen = frame ?? img;
+    if (chosen != null) {
       c.save();
       c.translate(roamX, -bob);
       c.scale(facing, 1);
       const targetH = 54.0;
-      final w = img.width * (targetH / img.height);
-      c.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+      final w = chosen.width * (targetH / chosen.height);
+      c.drawImageRect(chosen, Rect.fromLTWH(0, 0, chosen.width.toDouble(), chosen.height.toDouble()),
           Rect.fromCenter(center: const Offset(0, -18), width: w, height: targetH), Paint());
       c.restore();
     } else {

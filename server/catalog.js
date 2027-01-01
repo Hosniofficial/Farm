@@ -154,6 +154,39 @@ export const BUILDINGS = {
   fence: {
     id: 'fence', name: 'سياج خشبي', icon: '🪵', level: 1, price: 35,
     xp: 3, bonus: 'decor', desc: 'يزيّن حدود مزرعتك ويُبرز تصميمها.'
+  },
+  // مباني/مساكن كل حيوان + معلف الحيوانات
+  coop: {
+    id: 'coop', name: 'حظيرة الدجاج', icon: '🐔', level: 1, price: 280,
+    xp: 30, bonus: 'housing', desc: 'منزل خشبي للدجاج بسقف أحمر ومنصة صعود؛ يجعل مزرعتك تبدو حقيقية.'
+  },
+  pond: {
+    id: 'pond', name: 'بحيرة البط', icon: '🦆', level: 1, price: 260,
+    xp: 28, bonus: 'housing', desc: 'بحيرة صغيرة بحدائق خشبية وقصب أخضر تسبح فيها البطات.'
+  },
+  hutch: {
+    id: 'hutch', name: 'بيت الأرانب', icon: '🐇', level: 3, price: 380,
+    xp: 36, bonus: 'housing', desc: 'قفص طابقين بشبك سلكي ومنحدر، مخصص لتجوّل الأرانب.'
+  },
+  sheepfold: {
+    id: 'sheepfold', name: 'زريبة الخروف', icon: '🐑', level: 5, price: 520,
+    xp: 45, bonus: 'housing', desc: 'مأوى بسقف قش وأسوار جانبية تحتمي فيه الخرفان.'
+  },
+  goatshed: {
+    id: 'goatshed', name: 'مسكن الماعز', icon: '🐐', level: 7, price: 640,
+    xp: 55, bonus: 'housing', desc: 'بيت خشبي بسقف بني وكومة قش وأسيجة صغيرة للماعز.'
+  },
+  cowbarn: {
+    id: 'cowbarn', name: 'حظيرة البقر الكبيرة', icon: '🐄', level: 8, price: 760,
+    xp: 65, bonus: 'housing', desc: 'حظيرة حمراء كلاسيكية بأبواب مزدوجة وبرج قش للبقرة.'
+  },
+  pigsty: {
+    id: 'pigsty', name: 'حدينة الخنازير', icon: '🐖', level: 10, price: 880,
+    xp: 75, bonus: 'housing', desc: 'حظارة خشبية بسقف وحوض طين صغير يستمتع فيه الخنزير.'
+  },
+  trough: {
+    id: 'trough', name: 'معلف الحيوانات', icon: '🥣', level: 1, price: 120,
+    xp: 15, bonus: 'feed_store', desc: 'معلّف خشبي مليء بالحبوب الذهبية يتجمع حوله كل حيوانات المزرعة.'
   }
 };
 

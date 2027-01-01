@@ -4,6 +4,7 @@ import { SoundEngine } from './audio.js';
 import { FarmRenderer } from './renderer.js';
 import { GameUI } from './ui.js';
 import { setVisitingMode } from './sprites.js';
+import { loadSprites } from './assets.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -53,6 +54,7 @@ class HappyFarm {
     }
     this.state.catalog = catalog;
     this.renderer = new FarmRenderer($('#farm-canvas'), catalog);
+    loadSprites(); // تحميل صور الحيوانات والمباني المولّدة مسبقاً
 
     $('#play-btn').addEventListener('click', () => this.start());
     $('#player-name').addEventListener('keydown', e => { if (e.key === 'Enter') this.start(); });

@@ -251,6 +251,8 @@ button, input { font-family: inherit; }
 }
 .card.locked { opacity: .62; }
 .card-icon { font-size: 34px; text-align: center; line-height: 1.1; }
+.card-icon.sprite img { width: 72px; height: 72px; object-fit: contain; image-rendering: auto; }
+.card-icon.sprite span { font-size: 34px; }
 .card-title { font-size: 13px; font-weight: bold; color: var(--wood-dark); text-align: center; }
 .card-sub { font-size: 10px; color: #7c5932; text-align: center; line-height: 1.5; min-height: 28px; }
 .card-price { font-size: 11px; color: #9b6300; text-align: center; font-weight: bold; }

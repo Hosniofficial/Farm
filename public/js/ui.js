@@ -1,4 +1,6 @@
 // واجهة اللعب: الشريط العلوي، الأدوات، المتجر، المخزن، الترتيب، المهام، الدردشة
+import { spriteImgHTML } from './assets.js';
+
 const $ = sel => document.querySelector(sel);
 
 const TOOL_LIST = [
@@ -269,7 +271,7 @@ export class GameUI {
       cards = Object.values(cat.animals).map(a => {
         const locked = p.level < a.level;
         return `<div class="card ${locked ? 'locked' : ''}">
-          <div class="card-icon">${a.icon}</div><div class="card-title">${a.name}</div>
+          ${spriteImgHTML('animals', a.id, a.icon)}<div class="card-title">${a.name}</div>
           <div class="card-sub">تُنتج ${a.productIcon} ${a.productName} (${a.productPrice} 🪙)<br>تحتاج إطعاماً دورياً • صوتها: ${a.sound}</div>
           <div class="card-price">${a.price} 🪙 • المستوى ${a.level}</div>
           <div class="card-actions"><button class="btn btn-small" data-place="a:${a.id}" ${locked ? 'disabled' : ''}>شراء ووضع في الأرض</button></div></div>`;
@@ -278,7 +280,7 @@ export class GameUI {
       cards = Object.values(cat.buildings).map(b => {
         const locked = p.level < b.level;
         return `<div class="card ${locked ? 'locked' : ''}">
-          <div class="card-icon">${b.icon}</div><div class="card-title">${b.name}</div>
+          ${spriteImgHTML('buildings', b.id, b.icon)}<div class="card-title">${b.name}</div>
           <div class="card-sub">${b.desc}</div>
           <div class="card-price">${b.price} 🪙 • المستوى ${b.level}</div>
           <div class="card-actions"><button class="btn btn-small" data-place="b:${b.id}" ${locked ? 'disabled' : ''}>بناء في الأرض</button></div></div>`;

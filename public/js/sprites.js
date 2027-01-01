@@ -1,4 +1,7 @@
 // رسومات متجهية متحركة للمحاصيل والحيوانات والمباني والنحل (أسلوب المزرعة السعيدة 2010)
+// الحيوانات والمباني ذات الصور المولّدة تُرسم من PNG مع بقاء الرسم المتجهي احتياطياً
+import { getSprite } from './assets.js';
+
 export function hash(str) {
   let h = 2166136261;
   for (let i = 0; i < String(str).length; i++) { h ^= String(str).charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -382,10 +385,21 @@ export function drawAnimal(ctx, a, def, time, tileIndex = 0) {
   ctx.translate(roamX, roamY);
   ellipse(ctx, 0, 6, 17, 7, 'rgba(25,55,15,.22)');
   ctx.translate(0, -bob);
-  ctx.scale(facing, 1);
 
-  const headDown = eating ? 7 : hungry ? 3 : 0;
-  const legSwing = eating || collected ? 0 : Math.sin(t * 7 * speed + h * 4) * 2.5;
+  // الصورة المولّدة إن توفرت، وإلا الرسم المتجهي — الحركة (تجوال/قفز/انعكاس) مشتركة
+  const spr = getSprite('animals', a.type);
+  if (spr) {
+    ctx.save();
+    ctx.scale(facing, 1);
+    const s = 52 / spr.height;
+    const w = spr.width * s, hh = spr.height * s;
+    ctx.drawImage(spr, -w / 2, 8 - hh, w, hh);
+    ctx.restore();
+  } else {
+    ctx.scale(facing, 1);
+
+    const headDown = eating ? 7 : hungry ? 3 : 0;
+    const legSwing = eating || collected ? 0 : Math.sin(t * 7 * speed + h * 4) * 2.5;
 
   // أرجل
   const legColor = def.accent || '#b58a5a';
@@ -509,24 +523,26 @@ export function drawAnimal(ctx, a, def, time, tileIndex = 0) {
     if (happy) circle(ctx, 6, 2, 1.6, 'rgba(240,120,140,.45)');
   }
   ctx.restore(); // الرأس
+  } // نهاية فرع الرسم المتجهي
 
   // مؤشرات الحالة فوق الحيوان
   ctx.save(); ctx.scale(facing, 1); // إلغاء الانعكاس للنصوص
+  const markY = spr ? -50 : -37;
   if (a.productReady) {
     const pulse = 1 + Math.sin(t * 4 + h * 5) * 0.12;
     ctx.save(); ctx.scale(pulse, pulse);
-    circle(ctx, 0, -37, 10, '#fff8dc', '#e0a72c', 2);
+    circle(ctx, 0, markY, 10, '#fff8dc', '#e0a72c', 2);
     ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(def.productIcon, 0, -36);
+    ctx.fillText(def.productIcon, 0, markY + 1);
     ctx.restore();
   }
   if (hungry) {
     ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('🍽️', 0, -37 + Math.sin(t * 3) * 2);
+    ctx.fillText('🍽️', 0, markY + Math.sin(t * 3) * 2);
   } else if (happy || collected) {
     for (let i = 0; i < 2; i++) {
-      const yy = -32 - ((t * 14 + i * 14 + h * 10) % 22);
-      ctx.globalAlpha = 1 - ((-32 - yy) / 22);
+      const yy = markY + 5 - ((t * 14 + i * 14 + h * 10) % 22);
+      ctx.globalAlpha = 1 - ((markY + 5 - yy) / 22);
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('❤️', (i - 0.5) * 12, yy);
     }
@@ -540,8 +556,9 @@ export function drawAnimal(ctx, a, def, time, tileIndex = 0) {
   }
   // شريط الجوع عند انخفاضه
   if (a.hunger < 65 && !visitingMode) {
-    roundRect(ctx, -13, -30, 26, 4, 2, '#4a2d15');
-    roundRect(ctx, -12, -29, Math.max(1, 24 * a.hunger / 100), 2, 1, a.hunger < 35 ? '#e5483d' : '#f3c13a');
+    const barY = spr ? -34 : -30;
+    roundRect(ctx, -13, barY, 26, 4, 2, '#4a2d15');
+    roundRect(ctx, -12, barY + 1, Math.max(1, 24 * a.hunger / 100), 2, 1, a.hunger < 35 ? '#e5483d' : '#f3c13a');
   }
   ctx.restore();
   ctx.restore();
@@ -554,6 +571,18 @@ export function setVisitingMode(v) { visitingMode = v; }
 export function drawBuilding(ctx, b, def, time) {
   const t = time / 1000;
   ellipse(ctx, 0, 5, 20, 8, 'rgba(25,55,15,.2)');
+  const spr = getSprite('buildings', b.type);
+  if (spr) {
+    const s = 72 / spr.height;
+    const w = spr.width * s, hh = spr.height * s;
+    ctx.drawImage(spr, -w / 2, 5 - hh, w, hh);
+    if (b.productReady) {
+      circle(ctx, 13, 5 - hh - 4, 9, '#fff8dc', '#e0a72c', 2);
+      ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(def.productIcon || '🎁', 13, 5 - hh - 3);
+    }
+    return;
+  }
   switch (b.type) {
     case 'beehive': {
       roundRect(ctx, -14, 3, 28, 4, 2, '#8b5a2b');
@@ -654,6 +683,13 @@ export function drawBuilding(ctx, b, def, time) {
       }
       roundRect(ctx, -16, -14, 32, 3, 1, '#c99658', '#6d4520', 0.6);
       roundRect(ctx, -16, -7, 32, 3, 1, '#c99658', '#6d4520', 0.6);
+      break;
+    }
+    default: {
+      // هيكل عام لأي مبنى بلا صورة أو رسم خاص بعد (حتى اكتمال توليد الأصول)
+      roundRect(ctx, -16, -18, 32, 21, 2, '#d9a15e', '#8b5a2b', 1.2);
+      poly(ctx, [[-19, -18], [0, -34], [19, -18]], '#c84835', '#872a1c', 1.2);
+      roundRect(ctx, -4, -8, 8, 11, 1, '#6d4520');
       break;
     }
   }

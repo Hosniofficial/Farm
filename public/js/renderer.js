@@ -393,6 +393,8 @@ export class FarmRenderer {
     this.drawParticles(ctx, time / 1000);
     this.drawSequences(ctx, time);
 
+    // لمسات حية: دخان المصانع + لمعان الماء (كالألعاب الحديثة)
+    this.spawnBuildingAmbient(state, time);
     // الإضاءة الليلية
     const hour = state.meta?.hour ?? 12;
     let night = 0;
@@ -444,6 +446,45 @@ export class FarmRenderer {
       ctx.restore();
     } else if (weather === 'heat') {
       ctx.fillStyle = 'rgba(255, 165, 60, .09)'; ctx.fillRect(0, 0, w, h);
+    }
+  }
+
+  // دخان خفيف من مداخن المصانع وبريق ماء النافورة/البحيرة/البئر
+  spawnBuildingAmbient(state, time) {
+    const owner = state.owner;
+    if (!owner || !this._ambLast) this._ambLast = {};
+    const factories = { bakery: 1, jamfactory: 1, dairy: 1, textilemill: 1 };
+    const water = { fountain: 1, lake: 1, well: 1 };
+    for (const b of owner.buildings || []) {
+      const isFactory = factories[b.type], isWater = water[b.type];
+      if (!isFactory && !isWater) continue;
+      const last = this._ambLast[b.id] || 0;
+      const gap = isFactory ? 0.5 : 0.9;
+      if (time - last < gap) continue;
+      this._ambLast[b.id] = time;
+      const p = this.tileToScreen(b.tile);
+      const scale = this.baseScale * this.cam.zoom;
+      if (isFactory) {
+        this.particles.push({
+          x: p.x + (Math.random() - 0.3) * 8 * scale, y: p.y - 62 * scale,
+          vx: (Math.random() - 0.5) * 9 * scale, vy: -22 * scale,
+          g: -6, life: 0, max: 1.5 + Math.random() * 0.7,
+          size: (4 + Math.random() * 4) * scale,
+          color: Math.random() < 0.5 ? 'rgba(235,235,240,.75)' : 'rgba(215,218,228,.65)',
+          kind: 'dot'
+        });
+      } else {
+        for (let i = 0; i < 3; i++) {
+          this.particles.push({
+            x: p.x + (Math.random() - 0.5) * 34 * scale, y: p.y - 6 * scale,
+            vx: (Math.random() - 0.5) * 10 * scale, vy: -14 * scale,
+            g: 22, life: 0, max: 0.5 + Math.random() * 0.3,
+            size: (1.6 + Math.random() * 2) * scale,
+            color: 'rgba(150,225,255,.9)',
+            kind: 'dot'
+          });
+        }
+      }
     }
   }
 

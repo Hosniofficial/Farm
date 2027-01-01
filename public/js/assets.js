@@ -4,7 +4,8 @@
 export const SPRITE_PATHS = {
   animals: ['chicken', 'duck', 'rabbit', 'sheep', 'goat', 'cow', 'pig', 'alpaca'],
   buildings: ['coop', 'pond', 'hutch', 'sheepfold', 'goatshed', 'cowbarn', 'pigsty', 'trough',
-    'lake', 'bakery', 'jamfactory', 'dairy', 'textilemill', 'greenhouse', 'gazebo', 'flowerarch', 'lamppost', 'bench'],
+    'lake', 'bakery', 'jamfactory', 'dairy', 'textilemill', 'greenhouse', 'gazebo', 'flowerarch', 'lamppost', 'bench',
+    'beehive', 'doghouse', 'well', 'scarecrow', 'barn', 'windmill', 'fountain', 'flowers', 'fence', 'stonepath'],
   products: ['egg', 'milk', 'wool', 'honey', 'truffle'],
   // إطارات الأنيمشن الحقيقية (مشية/وقوف/شبعان/أكل) — قصّها من لوحات الحركة
   frames: [

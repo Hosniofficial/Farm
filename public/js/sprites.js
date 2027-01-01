@@ -79,7 +79,60 @@ export function drawTile(ctx, tile, tileIndex, geom, time, state) {
         line(ctx, gx, gy, gx + 2, gy - 4, '#4d9f38', 1.3);
       }
     }
-    if (state.showLocks) {
+    // البريّة: أشجار وشجيرات وصخور وأزهار برية على أرض لم تُفتح بعد
+    const wild = state.wild;
+    if (wild === 'tree') {
+      ctx.fillStyle = '#7a4a24'; ctx.fillRect(-2.5, -12, 5, 13);
+      const sway = Math.sin(t * 1.1 + tileIndex) * 1.5;
+      for (const [dx, dy, r, c] of [[0, -18, 9, '#4e9e3c'], [-6, -13, 7, '#5fb34a'], [6, -13, 6.5, '#428f33'], [sway, -24, 6, '#63bb4e']]) {
+        ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+      }
+    } else if (wild === 'bush') {
+      for (const [dx, dy, r, c] of [[-4, -4, 5.5, '#57a844'], [4, -3, 5, '#4a9a3a'], [0, -6, 5.2, '#63bb4e']]) {
+        ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+      }
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.arc((hash(tileIndex + 'b' + i) - 0.5) * 10, -5 - hash(tileIndex + 'c' + i) * 3, 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#e5544b'; ctx.fill();
+      }
+    } else if (wild === 'rock') {
+      ctx.beginPath(); ctx.ellipse(0, -3, 8, 5.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#a8a79e'; ctx.fill(); ctx.strokeStyle = '#7c7b73'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-2.5, -5, 3.6, 2, -0.3, 0, Math.PI * 2);
+      ctx.fillStyle = '#c6c5bc'; ctx.fill();
+    } else if (wild === 'flowerpatch') {
+      const cols = ['#ff6b8b', '#ffd54a', '#b97cff'];
+      for (let i = 0; i < 4; i++) {
+        const fx = (hash(tileIndex + 'fx' + i) - 0.5) * hw * 0.8;
+        const fy = (hash(tileIndex + 'fy' + i) - 0.5) * hh * 0.8 - 4;
+        line(ctx, fx, fy + 5, fx, fy, '#3f8d30', 1.2);
+        ctx.beginPath(); ctx.arc(fx + Math.sin(t * 2 + i) * 1, fy, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = cols[i % 3]; ctx.fill();
+      }
+    } else if (wild === 'stump') {
+      ctx.beginPath(); ctx.ellipse(0, -4, 6.5, 4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#8b5a2b'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -5.5, 4.8, 2.6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#c99658'; ctx.fill();
+      ctx.strokeStyle = '#a5723a'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(0, -5.5, 2.6, 1.4, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (state.expandCost) {
+      // لافتة التوسعة التالية: تُظهر تكلفة فتح هذه القطعة
+      ctx.save();
+      const bounce = hovered ? Math.sin(t * 6) * 2 : 0;
+      ctx.translate(0, -14 + bounce);
+      ctx.fillStyle = '#8b5a2b'; ctx.fillRect(-1.6, -2, 3.2, 16);
+      ctx.fillStyle = hovered ? '#ffe9b8' : '#e8d5a5';
+      ctx.strokeStyle = '#6d4520'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-20, -14); ctx.lineTo(20, -14); ctx.lineTo(14, -2); ctx.lineTo(-14, -2); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3d2415'; ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(state.expandCost + ' 🪙', 0, -8);
+      ctx.restore();
+    } else if (state.showLocks) {
       ctx.save(); ctx.globalAlpha = hovered ? 0.95 : 0.55;
       ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('🔒', 0, 1); ctx.restore();
@@ -695,6 +748,23 @@ export function drawBuilding(ctx, b, def, time) {
       }
       roundRect(ctx, -16, -14, 32, 3, 1, '#c99658', '#6d4520', 0.6);
       roundRect(ctx, -16, -7, 32, 3, 1, '#c99658', '#6d4520', 0.6);
+      break;
+    }
+    case 'stonepath': {
+      // ممر حجري: بلاطات حجرية بأشكال مختلفة مع عشب بينها
+      const stones = [[-10, -4, 9, 5], [6, 2, 8, 4.5], [-2, 6, 7, 4], [10, -8, 6.5, 4], [-14, 8, 6, 3.8]];
+      for (const [sx, sy, sw, sh] of stones) {
+        ctx.beginPath(); ctx.ellipse(sx, sy, sw, sh, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#b5b3a8'; ctx.fill();
+        ctx.strokeStyle = '#8a897f'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(sx - sw * 0.25, sy - sh * 0.3, sw * 0.4, sh * 0.35, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#cfcdc2'; ctx.fill();
+      }
+      for (let i = 0; i < 3; i++) {
+        const gx = (hash(b.tile + 'sp' + i) - 0.5) * 30, gy = (hash(b.tile + 'sq' + i) - 0.5) * 16 + 4;
+        line(ctx, gx, gy, gx - 1.5, gy - 4, '#3f8d30', 1.1);
+        line(ctx, gx, gy, gx + 1.5, gy - 3.5, '#4d9f38', 1.1);
+      }
       break;
     }
     default: {

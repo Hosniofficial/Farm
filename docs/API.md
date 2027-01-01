@@ -125,11 +125,12 @@
 | المسار | المحتوى |
 |---|---|
 | `/assets/animals/{chicken,duck,rabbit,sheep,goat,cow,pig}.png` | صورة كل حيوان، خلفية شفافة، 256px ارتفاعاً |
-| `/assets/buildings/{coop,pond,hutch,sheepfold,goatshed,cowbarn,pigsty,trough}.png` | مساكن الحيوانات السبعة + معلف الحبوب، خلفية شفافة، ~320px |
+| `/assets/buildings/{coop,pond,hutch,sheepfold,goatshed,cowbarn,pigsty,trough,lake,bakery,jamfactory,dairy,textilemill,greenhouse,gazebo,flowerarch,lamppost,bench}.png` | مساكن الحيوانات + المعلف + البحيرة + 5 مصانع + ديكورات (شرفة، قوس زهور، منارة، مقعد)، خلفية شفافة ~320px؛ `stonepath` يُرسم متجهياً |
 | `/assets/products/{egg,milk,wool,honey,truffle}.png` | أيقونات منتجات الجمع (بيض/لبن/صوف/عسل/كمأة)، 128px؛ `duck_egg`/`goat_milk`/`fur` تعيد استخدام صور egg/milk/wool |
 | `/assets/farm-backdrop.png`, `/assets/logo-emblem.png` | الخلفية والشعار |
 
-- المباني الجديدة في `buildings`: `coop, pond, hutch, sheepfold, goatshed, cowbarn, pigsty, trough` (مساكن الحيوانات + المعلف) — لا تُنتج منتجات، تُبنى على عشب فارغ مفتوح.
+- المباني الجديدة في `buildings`: `coop, pond, hutch, sheepfold, goatshed, cowbarn, pigsty, trough` (مساكن + معلف)، مصانع `bakery, jamfactory, dairy, textilemill, greenhouse` مع `factoryBonus` (بونص سعر بيع للمنتجات المطبوخة، أو `growthBonus` لنمو المحاصيل)، وديكورات `lake, gazebo, flowerarch, lamppost, bench, stonepath`. لكل مبنى `category` واحدة من `housing|factory|decor|utility` لتصفية المتجر.
+- **التوسعات**: تكلفة فتح القطعة من `plotUnlockCost` تتدرج تصاعدياً (وحدة 55 → 85 بعد 20 قطعة → 120 بعد 32 مع رسوم إضافية)؛ العميل يعرض لافتة بتكلفة التوسعات الأربع التالية على الخريطة، وشكل الجزيرة يزدان بأشجار/شجيرات/أزهار/سور حجري/برج مراقبة مع كل مرحلة توسعة (5 مراحل).
 - حرّك الحركة فوق الصورة: تمايل/تجوال/انعكاس اتجاه حسب `state` و`hunger`، وفقاعة المنتج عند `productReady` (ترسم صورة المنتج من `/assets/products/`)، وشريط الجوع تحت 65، و🍽️/❤️/فتات الأكل كما في عميل الويب المرجعي.
 - صورة الحيوان تُرسم بارتفاع ~52px والعمود بخط القاعدة أسفل البلاطة؛ المبنى بارتفاع ~72px.
 - المحاصيل تبقى رسوم متجهية متحركة متعددة المراحل (لا صور ثابتة) للحفاظ على مراحل النمو المتدرجة.

@@ -22,8 +22,35 @@ export class FarmRenderer {
     this.butterflies = Array.from({ length: 6 }, (_, i) => ({
       seed: hash('bf' + i) * 100, color: ['#ffd54a', '#ff8fb1', '#9ad9ff', '#fff'][i % 4]
     }));
+    // ترتيب فتح القطع (مطابق للخادم) + تخطيط الجزيرة المتدرج
+    this.unlockOrder = catalog.unlockOrder || Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => i);
+    this.unlockRank = new Map(this.unlockOrder.map((tile, idx) => [tile, idx]));
+    this._layout = { key: -1, nextUnlocks: new Map(), wilds: new Map(), tier: 0 };
     this.resize();
     window.addEventListener('resize', () => this.resize());
+  }
+
+  // تخطيط الجزيرة: مراحل الشكل حسب عدد القطع المفتوحة + لافتات التوسعة + البريّة
+  islandLayout(unlockedTiles) {
+    const n = unlockedTiles.size;
+    if (this._layout.key === n) return this._layout;
+    const tier = n >= 44 ? 4 : n >= 32 ? 3 : n >= 20 ? 2 : n >= 12 ? 1 : 0;
+    const nextUnlocks = new Map();
+    for (let k = n; k < Math.min(n + 4, this.unlockOrder.length); k++) {
+      const tile = this.unlockOrder[k];
+      const step = k + 1 - n;
+      const unit = step > 32 ? 120 : step > 20 ? 85 : 55;
+      nextUnlocks.set(tile, Math.floor(80 + Math.max(0, step) * unit + Math.max(0, step - 12) * 25));
+    }
+    // البريّة: أشجار وصخور وأزهار على القطع غير المفتوحة (حتمية حسب الرمز)
+    const wilds = new Map();
+    for (const [tile, rank] of this.unlockRank) {
+      if (unlockedTiles.has(tile)) continue;
+      const r = hash('w' + tile);
+      wilds.set(tile, r > 0.82 ? 'tree' : r > 0.68 ? 'bush' : r > 0.58 ? 'rock' : r > 0.5 ? 'flowerpatch' : r > 0.45 ? 'stump' : null);
+    }
+    this._layout = { key: n, tier, nextUnlocks, wilds };
+    return this._layout;
   }
 
   resize() {
@@ -66,6 +93,68 @@ export class FarmRenderer {
 
   pan(dx, dy) { this.cam.x += dx / this.cam.zoom; this.cam.y += dy / this.cam.zoom; }
   zoomBy(factor) { this.cam.zoom = Math.max(0.7, Math.min(1.7, this.cam.zoom * factor)); }
+
+  // ===== زينة حواف الجزيرة (تتغير مع مراحل التوسعة) =====
+  drawRimTree(ctx, x, y, s, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.beginPath(); ctx.ellipse(0, 2, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(20,60,12,.18)'; ctx.fill();
+    ctx.fillStyle = '#7a4a24'; ctx.fillRect(-3, -14, 6, 16);
+    const sway = Math.sin(t * 1.2 + x * 0.05) * 2;
+    for (const [dx, dy, r, c] of [[0, -22, 13, '#4e9e3c'], [-8, -16, 10, '#5fb34a'], [8, -17, 10, '#428f33'], [0 + sway * 0.4, -30, 9, '#63bb4e']]) {
+      ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2);
+      ctx.fillStyle = c; ctx.fill();
+    }
+    ctx.restore();
+  }
+  drawRimBush(ctx, x, y, s) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.beginPath(); ctx.ellipse(0, 1, 11, 4.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(20,60,12,.15)'; ctx.fill();
+    for (const [dx, dy, r, c] of [[-4, -5, 7, '#57a844'], [4, -4, 6, '#4a9a3a'], [0, -8, 6.5, '#63bb4e']]) {
+      ctx.beginPath(); ctx.arc(dx, dy, r, 0, Math.PI * 2);
+      ctx.fillStyle = c; ctx.fill();
+    }
+    ctx.restore();
+  }
+  drawRimFlowers(ctx, x, y, t) {
+    ctx.save(); ctx.translate(x, y);
+    for (let i = 0; i < 3; i++) {
+      const fx = (i - 1) * 7 + Math.sin(t * 1.5 + i) * 1.2;
+      ctx.fillStyle = '#3f8d30'; ctx.fillRect(fx - 0.7, -6, 1.4, 7);
+      ctx.beginPath(); ctx.arc(fx, -7, 3, 0, Math.PI * 2);
+      ctx.fillStyle = ['#ff6b8b', '#ffd54a', '#ff8fb1'][i]; ctx.fill();
+      ctx.beginPath(); ctx.arc(fx, -7, 1.1, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+    }
+    ctx.restore();
+  }
+  drawRimStone(ctx, x, y) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.beginPath(); ctx.ellipse(0, 0, 9, 5.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#a8a79e'; ctx.fill();
+    ctx.strokeStyle = '#7c7b73'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(-2, -2, 4.5, 2.4, -0.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#c2c1b8'; ctx.fill();
+    ctx.restore();
+  }
+  drawWatchtower(ctx, x, y, t) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(1.1, 1.1);
+    ctx.beginPath(); ctx.ellipse(0, 2, 14, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(20,60,12,.2)'; ctx.fill();
+    ctx.fillStyle = '#8b5a2b';
+    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-4, -26); ctx.lineTo(4, -26); ctx.lineTo(8, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#6d4520'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#a5723a';
+    for (const ly of [-8, -16]) ctx.fillRect(-6 + Math.abs(ly) * 0.08, ly, 12 - Math.abs(ly) * 0.16, 2.2);
+    ctx.fillStyle = '#c84835';
+    ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(0, -36); ctx.lineTo(10, -26); ctx.closePath(); ctx.fill();
+    // علم متمايل
+    const fw = Math.sin(t * 3) * 2;
+    ctx.fillStyle = '#e8c547';
+    ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(11 + fw, -33); ctx.lineTo(0, -30); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
 
   spawnFx(fx, label) {
     if (!fx) return;
@@ -163,6 +252,46 @@ export class FarmRenderer {
     ctx.fillStyle = '#8a582e'; ctx.fill();
     ctx.strokeStyle = '#633c1b'; ctx.lineWidth = 2; ctx.stroke();
 
+    // تخطيط الجزيرة المتدرج: زينة الحواف تتغير مع التوسعة
+    const layout = this.islandLayout(state.unlockedTiles);
+    const rim = (a, rIn) => {
+      const x = Math.cos(a) * (hw + 18) * (rIn || 0.94);
+      const y = midY + Math.sin(a) * ((botY - midY) * 1.35) * (rIn || 0.94);
+      return [x, Math.max(topY + 10, Math.min(botY - 6, y))];
+    };
+    // أشجار زوايا الجزيرة (تبقى مع كل المراحل وتزداد لجمال الشكل)
+    for (const [a, s] of [[Math.PI * 0.62, 1], [Math.PI * 0.38, 0.85], [Math.PI * 1.38, 1], [-Math.PI * 0.38, 0.8]]) {
+      const [x, y] = rim(a, 0.99);
+      this.drawRimTree(ctx, x, y, s, t);
+    }
+    if (layout.tier >= 1) {
+      // حزام شجيرات على الجانبين
+      for (const a of [Math.PI * 0.85, Math.PI * 1.15, -Math.PI * 0.15, Math.PI * 0.15]) {
+        const [x, y] = rim(a, 0.98);
+        this.drawRimBush(ctx, x, y, 0.9 + hash('rb' + a) * 0.4);
+      }
+    }
+    if (layout.tier >= 2) {
+      // أزهار حمراء حول الحافة الأمامية + أعلام التوسعة
+      for (const a of [Math.PI * 0.72, Math.PI, Math.PI * 1.28]) {
+        const [x, y] = rim(a, 0.97);
+        this.drawRimFlowers(ctx, x, y, t);
+      }
+    }
+    if (layout.tier >= 3) {
+      // سور حجري أمامي يحيط بالجزيرة الكبيرة
+      for (let i = -3; i <= 3; i++) {
+        const a = Math.PI / 2 + i * 0.16;
+        const [x, y] = rim(a, 1.0);
+        this.drawRimStone(ctx, x, y);
+      }
+    }
+    if (layout.tier >= 4) {
+      // برج المراقبة الخشبي أعلى الجزيرة الناضجة
+      const [x, y] = rim(-Math.PI / 2, 0.99);
+      this.drawWatchtower(ctx, x, y, t);
+    }
+
     setTilePositions(Array.from({ length: GRID_SIZE * GRID_SIZE }, (_, i) => i), GEOM);
 
     // رسم القطع والكائنات بترتيب العمق
@@ -181,7 +310,9 @@ export class FarmRenderer {
         hoverTile: state.hoverTile,
         tool: state.tool,
         showLocks: state.showLocks,
-        validTarget: state.validTarget
+        validTarget: state.validTarget,
+        wild: layout.wilds.get(idx) || null,
+        expandCost: layout.nextUnlocks.get(idx) || null
       });
       if (tile?.kind === 'crop') {
         const def = this.catalog.crops[tile.crop];

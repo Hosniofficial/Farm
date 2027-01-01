@@ -282,12 +282,18 @@ export class GameUI {
           <div class="card-price">${a.price} 🪙 • المستوى ${a.level}</div>
           <div class="card-actions"><button class="btn btn-small" data-place="a:${a.id}" ${locked ? 'disabled' : ''}>شراء ووضع في الأرض</button></div></div>`;
       }).join('');
-    } else if (tab === 'buildings') {
-      cards = Object.values(cat.buildings).map(b => {
+    } else if (tab === 'buildings' || tab.startsWith('b:')) {
+      const filter = tab.startsWith('b:') ? tab.slice(2) : null;
+      cards = Object.values(cat.buildings)
+        .filter(b => !filter || b.category === filter)
+        .map(b => {
         const locked = p.level < b.level;
+        const bonus = b.factoryBonus?.priceBonus
+          ? ` • 📈 بونص بيع +${Math.round(Math.max(...Object.values(b.factoryBonus.priceBonus)) * 100)}%`
+          : b.factoryBonus?.growthBonus ? ' • 🌱 نمو أسرع' : '';
         return `<div class="card ${locked ? 'locked' : ''}">
           ${spriteImgHTML('buildings', b.id, b.icon)}<div class="card-title">${b.name}</div>
-          <div class="card-sub">${b.desc}</div>
+          <div class="card-sub">${b.desc}${bonus}</div>
           <div class="card-price">${b.price} 🪙 • المستوى ${b.level}</div>
           <div class="card-actions"><button class="btn btn-small" data-place="b:${b.id}" ${locked ? 'disabled' : ''}>بناء في الأرض</button></div></div>`;
       }).join('');
@@ -304,8 +310,16 @@ export class GameUI {
       }).join('');
     }
     const tabs = [['seeds', '🌱 بذور'], ['animals', '🐄 حيوانات'], ['buildings', '🏠 مباني'], ['tools', '🧰 مستلزمات']];
+    const isBuildings = tab === 'buildings' || tab.startsWith('b:');
+    const cats = [
+      ['buildings', '🏠 الكل'], ['b:housing', '🏡 مساكن'], ['b:factory', '🏭 مصانع'],
+      ['b:decor', '🎀 ديكور'], ['b:utility', '🔧 مرافق']
+    ];
+    const chips = isBuildings ? `<div class="modal-tabs" style="margin-top:8px">${cats.map(([id, label]) =>
+      `<button class="modal-tab ${tab === id ? 'active' : ''}" data-tab="${id}" style="font-size:12px;padding:6px 10px">${label}</button>`).join('')}</div>` : '';
     return `<div class="modal-tabs">${tabs.map(([id, label]) =>
-      `<button class="modal-tab ${tab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('')}</div>
+      `<button class="modal-tab ${isBuildings && id === 'buildings' ? 'active' : tab === id ? 'active' : ''}" data-tab="${id}">${label}</button>`).join('')}</div>
+      ${chips}
       <div class="cards-grid" style="margin-top:12px">${cards}</div>`;
   }
 

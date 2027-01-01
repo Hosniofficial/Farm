@@ -172,7 +172,10 @@ export function isTileUnlocked(p, tile) {
 export function plotUnlockCost(p, tile) {
   const rank = UNLOCK_RANK.get(tile);
   const free = levelForXp(p.xp).unlockedPlots;
-  return 80 + Math.max(0, rank - free + 1) * 55;
+  const step = rank - free + 1;
+  // تكلفة توسعة متدرجة تصعد مع كل مرحلة: 55 ثم 85 بعد 20 قطعة ثم 120 بعد 32
+  const unit = step > 32 ? 120 : step > 20 ? 85 : 55;
+  return Math.floor(80 + Math.max(0, step) * unit + Math.max(0, step - 12) * 25);
 }
 
 function nearbyType(p, tile, type, radius = 3) {
@@ -254,6 +257,9 @@ export function tickWorld(world, dtSeconds) {
       if (fertilized) mult *= 3.0;
       const bees = nearbyType(p, p.tiles.indexOf(t), 'beehive', 3);
       if (bees) mult *= 1 + Math.min(0.6, 0.15 * p.buildings.filter(b => b.type === 'beehive').length);
+      // المشتل الزجاجي يسرّع نمو كل المحاصيل
+      const gh = p.buildings.find(b => b.type === 'greenhouse');
+      if (gh) mult *= 1 + (BUILDINGS.greenhouse.factoryBonus?.growthBonus || 0);
       // النمو أبطأ قليلاً للاعبين الوهميين حتى لا يتجاوزوا الجميع بسرعة
       if (p.bot) mult *= 0.75;
       t.progress = Math.min(crop.growTime * 1.02, (t.progress || 0) + dtSeconds * mult);
@@ -714,22 +720,38 @@ export function performAction(world, actor, payload) {
     case 'sell': {
       if (visiting) throw new GameError('لا يمكنك البيع من مزرعة جارك');
       const { item, all = false } = payload;
-      let qty = 0, price = 0;
+      // بونص مصانع التحويل على أسعار البيع
+      const priceBonusFor = (k) => {
+        let bonus = 0;
+        for (const b of owner.buildings) {
+          const pb = BUILDINGS[b.type]?.factoryBonus?.priceBonus;
+          if (pb && pb[k]) bonus += pb[k];
+        }
+        return Math.min(0.8, bonus);
+      };
+      let qty = 0, price = 0, bonusPct = 0;
       if (all) {
         for (const [k, count] of Object.entries(actor.inventory)) {
-          if (SELL_PRICES[k]) { qty += count; price += SELL_PRICES[k] * count; actor.inventory[k] = 0; }
+          if (SELL_PRICES[k]) {
+            qty += count;
+            price += SELL_PRICES[k] * count * (1 + priceBonusFor(k));
+            bonusPct = Math.max(bonusPct, priceBonusFor(k));
+            actor.inventory[k] = 0;
+          }
         }
         if (!qty) throw new GameError('المخزن فارغ ولا يوجد ما تبيعه');
       } else {
         price = SELL_PRICES[item] || 0;
         qty = Math.min(actor.inventory[item] || 0, Number(payload.qty) || 1);
         if (!price || qty < 1) throw new GameError('لا تملك هذا المنتج للبيع');
+        bonusPct = priceBonusFor(item);
         actor.inventory[item] -= qty;
-        price *= qty;
+        price = price * qty * (1 + bonusPct);
       }
+      price = Math.floor(price);
       actor.coins += price;
       actor.stats.coinsEarned += price;
-      result.message = `بعت ${qty} منتج مقابل ${price} عملة 🪙`;
+      result.message = `بعت ${qty} منتج مقابل ${price} عملة 🪙${bonusPct ? ` (بونص المصانع +${Math.round(bonusPct * 100)}%)` : ''}`;
       result.sound = 'coin';
       break;
     }

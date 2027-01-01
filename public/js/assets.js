@@ -3,7 +3,8 @@
 
 export const SPRITE_PATHS = {
   animals: ['chicken', 'duck', 'rabbit', 'sheep', 'goat', 'cow', 'pig'],
-  buildings: ['coop', 'pond', 'hutch', 'sheepfold', 'goatshed', 'cowbarn', 'pigsty', 'trough'],
+  buildings: ['coop', 'pond', 'hutch', 'sheepfold', 'goatshed', 'cowbarn', 'pigsty', 'trough',
+    'lake', 'bakery', 'jamfactory', 'dairy', 'textilemill', 'greenhouse', 'gazebo', 'flowerarch', 'lamppost', 'bench'],
   products: ['egg', 'milk', 'wool', 'honey', 'truffle']
 };
 

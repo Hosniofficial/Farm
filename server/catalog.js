@@ -120,73 +120,136 @@ export const BUILDINGS = {
   beehive: {
     id: 'beehive', name: 'خلية نحل', icon: '🐝', level: 2, price: 320,
     product: 'honey', productName: 'عسل', productIcon: '🍯', productPrice: 110,
-    productTime: 190, xp: 35, bonus: 'pollination',
+    productTime: 190, xp: 35, bonus: 'pollination', category: 'utility',
     desc: 'النحل يتطاير فوق الزرع فيلّقح المحاصيل ويسرّع نموها ويزيد إنتاجها، وينتج عسلاً.'
   },
   doghouse: {
     id: 'doghouse', name: 'بيت الكلب الحراس', icon: '🐕', level: 3, price: 420,
-    xp: 40, bonus: 'guard', desc: 'كلب حراسة يجوب المزرعة ويمنع اللصوص من سرقة محاصيلك.'
+    xp: 40, bonus: 'guard', category: 'utility', desc: 'كلب حراسة يجوب المزرعة ويمنع اللصوص من سرقة محاصيلك.'
   },
   well: {
     id: 'well', name: 'بئر ماء', icon: '🪣', level: 1, price: 240,
-    xp: 25, bonus: 'water', desc: 'يسقي المحاصيل المجاورة تلقائياً كل فترة.'
+    xp: 25, bonus: 'water', category: 'utility', desc: 'يسقي المحاصيل المجاورة تلقائياً كل فترة.'
   },
   scarecrow: {
     id: 'scarecrow', name: 'فزّاعة', icon: '🌾', level: 1, price: 160,
-    xp: 18, bonus: 'pest_guard', desc: 'تقلّل احتمال ظهور الحشرات في الأرض المجاورة.'
+    xp: 18, bonus: 'pest_guard', category: 'utility', desc: 'تقلّل احتمال ظهور الحشرات في الأرض المجاورة.'
   },
   barn: {
     id: 'barn', name: 'الحظيرة', icon: '🏠', level: 1, price: 500,
-    xp: 50, bonus: 'storage', desc: 'تزيد سعة المخزن وتُظهر مزرعتك بشكل أجمل.'
+    xp: 50, bonus: 'storage', category: 'utility', desc: 'تزيد سعة المخزن وتُظهر مزرعتك بشكل أجمل.'
   },
   windmill: {
     id: 'windmill', name: 'طاحونة هوائية', icon: '🌬️', level: 7, price: 900,
-    xp: 75, bonus: 'decor', desc: 'تُدير الأرياح وتضيف لمسة جمال وخبرة للمزرعة.'
+    xp: 75, bonus: 'decor', category: 'decor', desc: 'تُدير الأرياح وتضيف لمسة جمال وخبرة للمزرعة.'
   },
   fountain: {
     id: 'fountain', name: 'نافورة', icon: '⛲', level: 10, price: 1400,
-    xp: 110, bonus: 'beauty', desc: 'جمال يرفع قيمة مزرعتك في لوحة المتصدرين.'
+    xp: 110, bonus: 'beauty', category: 'decor', desc: 'جمال يرفع قيمة مزرعتك في لوحة المتصدرين.'
   },
   flowers: {
     id: 'flowers', name: 'حوض زهور', icon: '🌷', level: 1, price: 90,
-    xp: 10, bonus: 'bees', desc: 'يجذب النحل ويزيد إنتاج الخلايا القريبة.'
+    xp: 10, bonus: 'bees', category: 'decor', desc: 'يجذب النحل ويزيد إنتاج الخلايا القريبة.'
   },
   fence: {
     id: 'fence', name: 'سياج خشبي', icon: '🪵', level: 1, price: 35,
-    xp: 3, bonus: 'decor', desc: 'يزيّن حدود مزرعتك ويُبرز تصميمها.'
+    xp: 3, bonus: 'decor', category: 'decor', desc: 'يزيّن حدود مزرعتك ويُبرز تصميمها.'
   },
   // مباني/مساكن كل حيوان + معلف الحيوانات
   coop: {
     id: 'coop', name: 'حظيرة الدجاج', icon: '🐔', level: 1, price: 280,
-    xp: 30, bonus: 'housing', desc: 'منزل خشبي للدجاج بسقف أحمر ومنصة صعود؛ يجعل مزرعتك تبدو حقيقية.'
+    xp: 30, bonus: 'housing', category: 'housing', desc: 'منزل خشبي للدجاج بسقف أحمر ومنصة صعود؛ يجعل مزرعتك تبدو حقيقية.'
   },
   pond: {
     id: 'pond', name: 'بحيرة البط', icon: '🦆', level: 1, price: 260,
-    xp: 28, bonus: 'housing', desc: 'بحيرة صغيرة بحدائق خشبية وقصب أخضر تسبح فيها البطات.'
+    xp: 28, bonus: 'housing', category: 'housing', desc: 'بحيرة صغيرة بحدائق خشبية وقصب أخضر تسبح فيها البطات.'
   },
   hutch: {
     id: 'hutch', name: 'بيت الأرانب', icon: '🐇', level: 3, price: 380,
-    xp: 36, bonus: 'housing', desc: 'قفص طابقين بشبك سلكي ومنحدر، مخصص لتجوّل الأرانب.'
+    xp: 36, bonus: 'housing', category: 'housing', desc: 'قفص طابقين بشبك سلكي ومنحدر، مخصص لتجوّل الأرانب.'
   },
   sheepfold: {
     id: 'sheepfold', name: 'زريبة الخروف', icon: '🐑', level: 5, price: 520,
-    xp: 45, bonus: 'housing', desc: 'مأوى بسقف قش وأسوار جانبية تحتمي فيه الخرفان.'
+    xp: 45, bonus: 'housing', category: 'housing', desc: 'مأوى بسقف قش وأسوار جانبية تحتمي فيه الخرفان.'
   },
   goatshed: {
     id: 'goatshed', name: 'مسكن الماعز', icon: '🐐', level: 7, price: 640,
-    xp: 55, bonus: 'housing', desc: 'بيت خشبي بسقف بني وكومة قش وأسيجة صغيرة للماعز.'
+    xp: 55, bonus: 'housing', category: 'housing', desc: 'بيت خشبي بسقف بني وكومة قش وأسيجة صغيرة للماعز.'
   },
   cowbarn: {
     id: 'cowbarn', name: 'حظيرة البقر الكبيرة', icon: '🐄', level: 8, price: 760,
-    xp: 65, bonus: 'housing', desc: 'حظيرة حمراء كلاسيكية بأبواب مزدوجة وبرج قش للبقرة.'
+    xp: 65, bonus: 'housing', category: 'housing', desc: 'حظيرة حمراء كلاسيكية بأبواب مزدوجة وبرج قش للبقرة.'
   },
   pigsty: {
     id: 'pigsty', name: 'حدينة الخنازير', icon: '🐖', level: 10, price: 880,
-    xp: 75, bonus: 'housing', desc: 'حظارة خشبية بسقف وحوض طين صغير يستمتع فيه الخنزير.'
+    xp: 75, bonus: 'housing', category: 'housing', desc: 'حظارة خشبية بسقف وحوض طين صغير يستمتع فيه الخنزير.'
   },
   trough: {
     id: 'trough', name: 'معلف الحيوانات', icon: '🥣', level: 1, price: 120,
-    xp: 15, bonus: 'feed_store', desc: 'معلّف خشبي مليء بالحبوب الذهبية يتجمع حوله كل حيوانات المزرعة.'
+    xp: 15, bonus: 'feed_store', category: 'utility', desc: 'معلّف خشبي مليء بالحبوب الذهبية يتجمع حوله كل حيوانات المزرعة.'
+  },
+  // ===== مصانع التحويل (بونص سعر البيع للمنتجات المطبوخة) =====
+  bakery: {
+    id: 'bakery', name: 'مخبز القرية', icon: '🥖', level: 6, price: 2200,
+    xp: 120, bonus: 'factory', category: 'factory',
+    factoryBonus: { priceBonus: { bread: 0.3, applepie: 0.3 } },
+    desc: 'فرن حجري كبير يرفع سعر بيع الخبز والفطائر 30% في السوق.'
+  },
+  jamfactory: {
+    id: 'jamfactory', name: 'مصنع المربى', icon: '🍯', level: 7, price: 2400,
+    xp: 130, bonus: 'factory', category: 'factory',
+    factoryBonus: { priceBonus: { jam: 0.3, juice: 0.25 } },
+    desc: 'تجهيزات تعليب حديثة ترفع سعر المربى 30% والعصير 25%.'
+  },
+  dairy: {
+    id: 'dairy', name: 'مصنع الألبان', icon: '🧀', level: 8, price: 2800,
+    xp: 150, bonus: 'factory', category: 'factory',
+    factoryBonus: { priceBonus: { cheese: 0.35 } },
+    desc: 'غرف تبريد ومعدات حلب ترفع سعر الجبن 35%.'
+  },
+  textilemill: {
+    id: 'textilemill', name: 'مصنع النسيج', icon: '🧵', level: 9, price: 3200,
+    xp: 170, bonus: 'factory', category: 'factory',
+    factoryBonus: { priceBonus: { woolscarf: 0.35 } },
+    desc: 'مغزل ونول يرفعان سعر الوشاح الصوفي 35%.'
+  },
+  greenhouse: {
+    id: 'greenhouse', name: 'مشتل زجاجي', icon: '🏡', level: 6, price: 2600,
+    xp: 140, bonus: 'factory', category: 'factory',
+    factoryBonus: { growthBonus: 0.12 },
+    desc: 'بيت زجاجي يسرّع نمو كل محاصيل المزرعة 12% طوال الوقت.'
+  },
+  // ===== بحيرات ومنشآت مائية =====
+  lake: {
+    id: 'lake', name: 'البحيرة الكبرى', icon: '🌊', level: 4, price: 1600,
+    xp: 110, bonus: 'beauty', category: 'decor',
+    desc: 'بحيرة واسعة بجسر خشبي ونافورة مائية تصبح جوهرة المزرعة.'
+  },
+  // ===== ديكورات المتجر =====
+  gazebo: {
+    id: 'gazebo', name: 'شرفة الحديقة', icon: '⛱️', level: 5, price: 700,
+    xp: 60, bonus: 'beauty', category: 'decor',
+    desc: 'شرفة مثمنة أنيقة يجلس فيها الأصدقاء عند زيارتهم.'
+  },
+  flowerarch: {
+    id: 'flowerarch', name: 'قوس الزهور', icon: '🌸', level: 3, price: 450,
+    xp: 40, bonus: 'beauty', category: 'decor',
+    desc: 'قوس رائع مليء بالورود يزيين مدخل مزرعتك.'
+  },
+  lamppost: {
+    id: 'lamppost', name: 'عمود الإنارة', icon: '🏮', level: 4, price: 300,
+    xp: 30, bonus: 'light', category: 'decor',
+    desc: 'منارة قديمة تضيء المزرعة ليلاً بتوهج دافئ.'
+  },
+  bench: {
+    id: 'bench', name: 'مقعد الحديقة', icon: '🪑', level: 2, price: 180,
+    xp: 20, bonus: 'decor', category: 'decor',
+    desc: 'مقعد خشبي هادئ بين الحقول لراحة المزارع.'
+  },
+  stonepath: {
+    id: 'stonepath', name: 'ممر حجري', icon: '🪨', level: 2, price: 120,
+    xp: 15, bonus: 'decor', category: 'decor',
+    desc: 'بلاطات حجرية مرتبة تربط أرجاء المزرعة بجمال.'
   }
 };
 

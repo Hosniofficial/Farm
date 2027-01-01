@@ -107,6 +107,10 @@ class _FarmScreenState extends State<FarmScreen> with TickerProviderStateMixin {
             _iconBtn('📜', 'المهام', () => showQuestsPanel(context, g)),
             _iconBtn('📊', 'إحصائياتي', () => showStatsPanel(context, g)),
             _iconBtn('💬', 'الدردشة', () => showChatPanel(context, g)),
+            _iconBtn(g.sfx.enabled ? '🔊' : '🔇', 'الصوت', () async {
+              await g.sfx.toggle();
+              setState(() {});
+            }),
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 /// حالة اللعبة المركزية: الجلسة، الكتالوج، المزرعة المعروضة، الإجراءات، الصور المسبقة
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -7,11 +8,16 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api/game_api.dart';
+import '../audio/farm_sfx.dart';
 import '../models/farm_models.dart';
 import '../config.dart';
 
+/// أصوات الحيوانات التي تتغير نبرتها حسب الجوع
+const _moodSoundNames = {'cluck', 'quack', 'squeak', 'moo', 'baa', 'oink'};
+
 class GameState extends ChangeNotifier {
   final GameApi api;
+  final FarmSfx sfx = FarmSfx();
   Catalog? catalog;
   Player? player;
   Player? farmPlayer; // المزرعة المعروضة حالياً (أنت أو جار)
@@ -31,6 +37,7 @@ class GameState extends ChangeNotifier {
 
   final Map<String, ui.Image> images = {};
   StreamSubscription? _wsSub;
+  Timer? _ambientTimer;
   bool loaded = false;
   String? loadError;
 
@@ -77,6 +84,7 @@ class GameState extends ChangeNotifier {
 
   Future<void> bootstrap() async {
     try {
+      await sfx.loadPrefs();
       await _loadImages();
       final res = await api.catalog();
       if (res['crops'] != null) catalog = Catalog.fromJson(res);
@@ -93,12 +101,36 @@ class GameState extends ChangeNotifier {
           api.subscribe(player!.id);
         }
       }
+      // صوت محيطي عشوائي كل 9 ثوانٍ (حيوان عشوائي أو طائر) كعميل الويب
+      _ambientTimer = Timer.periodic(const Duration(seconds: 9), (_) => _ambientTick());
       loaded = true;
     } catch (e) {
       loadError = 'تعذر تحميل اللعبة: $e';
       loaded = true;
     }
     notifyListeners();
+  }
+
+  void _ambientTick() {
+    if (player == null || catalog == null) return;
+    final animals = player!.animals;
+    if (animals.isNotEmpty && math.Random().nextDouble() < 0.75) {
+      final a = (animals..shuffle()).first;
+      final def = catalog!.animals[a.type];
+      if (def != null) {
+        sfx.play(def.sound, mood: a.hunger < 35 ? 'hungry' : 'happy');
+        return;
+      }
+    }
+    if (math.Random().nextDouble() < 0.5) sfx.play('bird');
+  }
+
+  /// تشغيل/إيقاف الحلقات المحيطية حسب الخلايا والطقس
+  void _updateAmbient() {
+    final hasHive = (viewing?.buildings ?? const <Building>[]).any((b) => b.type == 'beehive');
+    final raining = (meta['weather'] ?? '') == 'rainy';
+    sfx.setAmbient('bee', hasHive);
+    sfx.setAmbient('rain', raining);
   }
 
   Future<void> _loadImages() async {
@@ -153,6 +185,7 @@ class GameState extends ChangeNotifier {
 
   void _applyWorld(Map<String, dynamic> res) {
     if (res['meta'] != null) meta = res['meta'];
+    _updateAmbient();
     if (res['leaderboard'] != null) {
       leaderboard = (res['leaderboard'] as List)
           .map((v) => LeaderEntry.fromJson(Map<String, dynamic>.from(v)))
@@ -210,7 +243,9 @@ class GameState extends ChangeNotifier {
         break;
       case 'weather':
         if (m['meta'] != null) {
+          final wasRainy = meta['weather'] == 'rainy';
           meta = m['meta'];
+          if (!wasRainy && meta['weather'] == 'rainy') sfx.play('thunder');
           showToast(m['toast'] ?? 'تغيّر الطقس!', false);
         }
         break;
@@ -285,6 +320,18 @@ class GameState extends ChangeNotifier {
     final ok = res['ok'] == true;
     final msg = (res['message'] as String?) ?? res['error'] as String? ?? '';
     if (msg.isNotEmpty) showToast(msg, !ok);
+    // صوت الإجراء بنبرة الحالة (حيوان جائع = نسخة حزينة) كعميل الويب
+    final snd = res['sound'] as String?;
+    if (snd != null && snd.isNotEmpty) {
+      var mood = 'happy';
+      final animalId = payload['animalId'];
+      if (animalId != null && _moodSoundNames.contains(snd)) {
+        for (final a in viewing?.animals ?? const <Animal>[]) {
+          if (a.id == animalId && a.hunger < 35) mood = 'hungry';
+        }
+      }
+      sfx.play(snd, mood: mood);
+    }
     if (ok) {
       // تحديث سريع للمزرعة بعد الإجراء
       if (!visiting) {
@@ -317,6 +364,8 @@ class GameState extends ChangeNotifier {
   @override
   void dispose() {
     _wsSub?.cancel();
+    _ambientTimer?.cancel();
+    sfx.dispose();
     api.dispose();
     super.dispose();
   }

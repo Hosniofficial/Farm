@@ -45,7 +45,8 @@ npm start
 ```
 server/      خادم HTTP + WebSocket، منطق اللعبة، كتالوج المحاصيل والحيوانات، الحفظ
 public/      واجهة الويب (Canvas إيزومتري، رسوم متجهية متحركة، WebAudio، واجهة عربية RTL)
-public/assets/ صور الخلفية والشعار المولّدة
+public/assets/ صور الخلفية والشعار والحيوانات والمباني والمنتجات المولّدة
+flutter/     تطبيق أندرويد Flutter يستهلك نفس الخادم والأصول (راجع flutter/README.md)
 data/        ملفات الحفظ (يُنشأ تلقائياً، مستبعد من Git)
 docs/API.md  عقد الـ API لتطبيق Flutter
 ```

@@ -125,9 +125,11 @@
 | المسار | المحتوى |
 |---|---|
 | `/assets/animals/{chicken,duck,rabbit,sheep,goat,cow,pig}.png` | صورة كل حيوان، خلفية شفافة، 256px ارتفاعاً |
-| `/assets/buildings/{coop,pond,hutch}.png` | حظيرة الدجاج، بحيرة البط، بيت الأرانب (تُكمل بقية المباني تدريجياً) |
+| `/assets/buildings/{coop,pond,hutch,sheepfold,goatshed,cowbarn,pigsty,trough}.png` | مساكن الحيوانات السبعة + معلف الحبوب، خلفية شفافة، ~320px |
+| `/assets/products/{egg,milk,wool,honey,truffle}.png` | أيقونات منتجات الجمع (بيض/لبن/صوف/عسل/كمأة)، 128px؛ `duck_egg`/`goat_milk`/`fur` تعيد استخدام صور egg/milk/wool |
 | `/assets/farm-backdrop.png`, `/assets/logo-emblem.png` | الخلفية والشعار |
 
 - المباني الجديدة في `buildings`: `coop, pond, hutch, sheepfold, goatshed, cowbarn, pigsty, trough` (مساكن الحيوانات + المعلف) — لا تُنتج منتجات، تُبنى على عشب فارغ مفتوح.
-- حرّك الحركة فوق الصورة: تمايل/تجوال/انعكاس اتجاه حسب `state` و`hunger`، وفقاعة المنتج عند `productReady`، وشريط الجوع تحت 65، و🍽️/❤️/فتات الأكل كما في عميل الويب المرجعي.
+- حرّك الحركة فوق الصورة: تمايل/تجوال/انعكاس اتجاه حسب `state` و`hunger`، وفقاعة المنتج عند `productReady` (ترسم صورة المنتج من `/assets/products/`)، وشريط الجوع تحت 65، و🍽️/❤️/فتات الأكل كما في عميل الويب المرجعي.
 - صورة الحيوان تُرسم بارتفاع ~52px والعمود بخط القاعدة أسفل البلاطة؛ المبنى بارتفاع ~72px.
+- المحاصيل تبقى رسوم متجهية متحركة متعددة المراحل (لا صور ثابتة) للحفاظ على مراحل النمو المتدرجة.

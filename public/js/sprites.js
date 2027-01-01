@@ -1,6 +1,6 @@
 // رسومات متجهية متحركة للمحاصيل والحيوانات والمباني والنحل (أسلوب المزرعة السعيدة 2010)
 // الحيوانات والمباني ذات الصور المولّدة تُرسم من PNG مع بقاء الرسم المتجهي احتياطياً
-import { getSprite } from './assets.js';
+import { getSprite, spritePath } from './assets.js';
 
 export function hash(str) {
   let h = 2166136261;
@@ -532,8 +532,14 @@ export function drawAnimal(ctx, a, def, time, tileIndex = 0) {
     const pulse = 1 + Math.sin(t * 4 + h * 5) * 0.12;
     ctx.save(); ctx.scale(pulse, pulse);
     circle(ctx, 0, markY, 10, '#fff8dc', '#e0a72c', 2);
-    ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(def.productIcon, 0, markY + 1);
+    const pSpr = getSprite('products', def.product);
+    if (pSpr) {
+      const s = 15 / pSpr.height;
+      ctx.drawImage(pSpr, -pSpr.width * s / 2, markY - 8, pSpr.width * s, 15);
+    } else {
+      ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(def.productIcon, 0, markY + 1);
+    }
     ctx.restore();
   }
   if (hungry) {
@@ -578,8 +584,14 @@ export function drawBuilding(ctx, b, def, time) {
     ctx.drawImage(spr, -w / 2, 5 - hh, w, hh);
     if (b.productReady) {
       circle(ctx, 13, 5 - hh - 4, 9, '#fff8dc', '#e0a72c', 2);
-      ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(def.productIcon || '🎁', 13, 5 - hh - 3);
+      const pSpr = getSprite('products', def.product);
+      if (pSpr) {
+        const ps = 13 / pSpr.height;
+        ctx.drawImage(pSpr, 13 - pSpr.width * ps / 2, 5 - hh - 11, pSpr.width * ps, 13);
+      } else {
+        ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(def.productIcon || '🎁', 13, 5 - hh - 3);
+      }
     }
     return;
   }

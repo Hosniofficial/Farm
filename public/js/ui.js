@@ -3,6 +3,12 @@ import { spriteImgHTML } from './assets.js';
 
 const $ = sel => document.querySelector(sel);
 
+// معرّفات المنتجات ذات الصور المولّدة (تعرض في المخزن والشريط السريع كصور)
+const PRODUCT_IDS = new Set(['egg', 'duck_egg', 'milk', 'goat_milk', 'wool', 'fur', 'honey', 'truffle']);
+function itemIconHTML(id, icon, cls = 'card-icon') {
+  return PRODUCT_IDS.has(id) ? spriteImgHTML('products', id, icon, cls) : `<div class="${cls}">${icon}</div>`;
+}
+
 const TOOL_LIST = [
   { id: 'hand', icon: '🧺', label: 'جمع / سرقة', key: '1', visitOk: true },
   { id: 'hoe', icon: '⛏️', label: 'حرث', key: '2' },
@@ -201,7 +207,7 @@ export class GameUI {
     }
     el.innerHTML = items.map(it =>
       `<div class="quick-slot" data-item="${it.id}" title="${it.name}${it.price ? ` • بيع ${it.price} 🪙` : ''}">
-        ${it.icon}<small>×${it.count}</small></div>`).join('');
+        ${PRODUCT_IDS.has(it.id) ? spriteImgHTML('products', it.id, it.icon, 'quick-icon') : it.icon}<small>×${it.count}</small></div>`).join('');
     el.querySelectorAll('[data-item]').forEach(slot => slot.addEventListener('click', () => {
       this.toast(`لديك ${slot.querySelector('small').textContent} من ${slot.title.split(' •')[0]} — افتح المخزن للبيع`);
       this.openModal('warehouse');
@@ -319,7 +325,7 @@ export class GameUI {
         const price = cat.sellPrices[id] || 0;
         const icon = def?.icon || (id === 'egg' || id === 'duck_egg' ? '🥚' : id.includes('milk') ? '🥛' : id === 'wool' || id === 'fur' ? '🧶' : id === 'honey' ? '🍯' : id === 'truffle' ? '🍄' : cat.tools[id]?.icon || '📦');
         const name = def?.name || cat.productNames[id] || cat.tools[id]?.name || id;
-        return `<div class="card"><div class="card-icon">${icon}</div>
+        return `<div class="card">${itemIconHTML(id, icon)}
           <div class="card-title">${name} ×${n}</div>
           <div class="card-price">${price ? `${price} 🪙 للوحدة` : 'أداة / مستلزم'}</div>
           ${price ? `<div class="card-actions"><button class="btn btn-small" data-sell="${id}:1">بيع 1</button><button class="btn btn-small btn-primary" data-sell="${id}:${n}">بيع الكل</button></div>` : ''}</div>`;

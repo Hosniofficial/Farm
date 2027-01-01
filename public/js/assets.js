@@ -3,10 +3,14 @@
 
 export const SPRITE_PATHS = {
   animals: ['chicken', 'duck', 'rabbit', 'sheep', 'goat', 'cow', 'pig'],
-  buildings: ['coop', 'pond', 'hutch']
+  buildings: ['coop', 'pond', 'hutch', 'sheepfold', 'goatshed', 'cowbarn', 'pigsty', 'trough'],
+  products: ['egg', 'milk', 'wool', 'honey', 'truffle']
 };
 
-const cache = { animals: {}, buildings: {} };
+// منتجات تشارك صورة منتج آخر (بيض البطة = البيضة، لبن الماعز = اللبن، الفرو = الصوف)
+const PRODUCT_ALIASES = { duck_egg: 'egg', goat_milk: 'milk', fur: 'wool' };
+
+const cache = { animals: {}, buildings: {}, products: {} };
 
 // يُستدعى مرة عند الإقلاع؛ آمن داخل Node (بدون Image يُتجاهل)
 export function loadSprites() {
@@ -24,7 +28,8 @@ export function loadSprites() {
 
 // يعيد الصورة إن كانت محمّلة فعلاً، وإلا null فيرسم الراسم المتجهي البديل
 export function getSprite(kind, id) {
-  const img = cache[kind][id];
+  const realId = kind === 'products' ? (PRODUCT_ALIASES[id] || id) : id;
+  const img = cache[kind][realId];
   return img && img.complete && img.naturalWidth > 0 ? img : null;
 }
 
@@ -34,7 +39,8 @@ export function spritePath(kind, id) {
 
 // هل توجد صورة مولّدة لهذا النوع (تُستخدم في بطاقات المتجر قبل التحميل)
 export function hasSpriteFile(kind, id) {
-  return (SPRITE_PATHS[kind] || []).includes(id);
+  const realId = kind === 'products' ? (PRODUCT_ALIASES[id] || id) : id;
+  return (SPRITE_PATHS[kind] || []).includes(realId);
 }
 
 // وسم <img> للبطاقات مع سقوط تلقائي إلى الإيموجي عند غياب الصورة

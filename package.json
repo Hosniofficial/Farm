@@ -1,0 +1,14 @@
+{
+  "name": "happy-farm-online",
+  "version": "0.1.0",
+  "private": true,
+  "description": "المزرعة السعيدة أونلاين - إحياء لعبة المزرعة السعيدة 2010 بنسخة ويب متعددة اللاعبين",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}

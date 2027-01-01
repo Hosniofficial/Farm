@@ -1,0 +1,29 @@
+name: happy_farm_online
+description: تطبيق المزرعة السعيدة أونلاين للأندرويد — يستهلك نفس خادم الويب (REST + WebSocket)
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  web_socket_channel: ^3.0.0
+  shared_preferences: ^2.2.0
+  audioplayers: ^6.1.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/animals/
+    - assets/buildings/
+    - assets/products/
+    - assets/sfx/
+    - assets/frames/
+    - assets/fx/
